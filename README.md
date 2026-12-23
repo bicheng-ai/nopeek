@@ -97,9 +97,21 @@ npm install --ignore-scripts
 npm test
 ```
 
-- `npm test` runs 83 tests in about a minute: 61 for the contract, on a local simulated chain, and 22 for the AI approver, with made-up model replies. No keys or settings file are needed. The first run may need internet access to download the Solidity compiler.
+- `npm test` runs 83 tests in one to five minutes: 61 for the contract, on a local simulated chain, and 22 for the AI approver, with made-up model replies. No keys or settings file are needed. The first run may need internet access to download the Solidity compiler.
 - The local chain **simulates** encryption. The testnet run above is the one that uses real encryption.
 - We tried both commands in a fresh copy of this repository: the install works and all 83 tests pass.
+- `npm install` lists 13 high-severity warnings. They come from the Hardhat development tools. The website has none.
+
+The website has its own folder:
+
+```sh
+cd web
+npm install --ignore-scripts
+npm test
+npm run build
+```
+
+That runs 31 more tests and writes the site to `web/dist`.
 
 Other commands we ran:
 

@@ -205,6 +205,9 @@
   }
 }
 @media (max-width: 340px) {
+  #contract {
+    font-size: var(--t3);
+  }
   .medal ul {
     gap: 0.1em;
   }
