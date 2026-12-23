@@ -1,0 +1,32 @@
+[
+  {
+    "item": "GPU inference hours, December 2026",
+    "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+    "agreedAmount": "4800037",
+    "ordered": "2026-11-28"
+  },
+  {
+    "item": "Market data feed, December 2026",
+    "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+    "agreedAmount": "2350041",
+    "ordered": "2026-11-28"
+  },
+  {
+    "item": "Fine-tuning run for the support assistant",
+    "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+    "agreedAmount": "18400043",
+    "ordered": "2026-12-04"
+  },
+  {
+    "item": "Vector database hosting, December 2026",
+    "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+    "agreedAmount": "3600047",
+    "ordered": "2026-11-30"
+  },
+  {
+    "item": "Transactional email, December 2026",
+    "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+    "agreedAmount": "1900053",
+    "ordered": "2026-12-01"
+  }
+]

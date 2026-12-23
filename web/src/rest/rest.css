@@ -1,0 +1,211 @@
+/* Two rings: one open, with a coin that anyone may read, one shut. Nothing moves here: nothing here changes. */
+.rest {
+  /* the diameter of the open ring, and the shut one as a part of it */
+  --k: 0.56;
+  --r: min(
+    (100vw - 2 * var(--m) - var(--col) - 84px) / (1.105 * (1 + var(--k))),
+    max(100svh, 600px) - 128px - var(--m) - 2.3 * var(--t1) - 1.4 * var(--t3)
+  );
+  min-height: max(100svh, 600px);
+  padding: 40px var(--m) var(--m);
+  display: grid;
+  grid-template: 1fr auto / 1fr var(--col);
+  gap: 40px;
+}
+.medals {
+  align-self: center;
+  display: flex;
+  align-items: flex-end;
+  gap: 32px;
+}
+.medal {
+  position: relative;
+  flex: none;
+  width: var(--r);
+  height: var(--r);
+  margin-left: calc(var(--r) * 0.105);
+}
+.medal > * {
+  position: absolute;
+}
+.medal picture {
+  left: -25.95%;
+  top: -16.93%;
+  width: 126.5%;
+}
+.medal img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.medal svg {
+  inset: 0;
+  overflow: visible;
+}
+.medal text {
+  font-weight: 800;
+  font-stretch: 112%;
+  font-size: 0.104px;
+  text-anchor: middle;
+  fill: var(--paper);
+}
+.medal ul {
+  inset: 29% 24.5% 28% 28%;
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5em;
+  text-align: center;
+  text-wrap: balance;
+  font-size: max(14px, calc(var(--r) * 0.036));
+  font-weight: 800;
+  line-height: 1.15;
+}
+.medal ul:lang(zh-Hans) {
+  font-weight: 700;
+}
+.secret .medal {
+  width: calc(var(--r) * var(--k));
+  height: calc(var(--r) * var(--k));
+  margin-left: calc(var(--r) * var(--k) * 0.105);
+}
+.secret p {
+  margin: 20px 0 0 calc(var(--r) * var(--k) * 0.105);
+  text-align: center;
+  font-size: var(--t2);
+  line-height: 1.1;
+}
+.secret b,
+.secret span {
+  display: block;
+  font-weight: 800;
+}
+.secret span {
+  font-size: 1.6em;
+  line-height: 0.8;
+}
+.secret b:lang(zh-Hans) {
+  font-weight: 700;
+}
+.rest .say {
+  grid-area: 2/1;
+  align-self: end;
+}
+.rest .side {
+  grid-area: 1/2/3/3;
+  align-self: end;
+}
+.rest .sub {
+  margin-top: 20px;
+  line-height: 1.4;
+}
+.rest .note {
+  margin-top: 16px;
+}
+.rest .by {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 24px;
+}
+.rest .by a {
+  display: inline-block;
+  padding: 8px 0;
+  text-underline-offset: 4px;
+}
+/* the word of the first screen again */
+#limits {
+  list-style: none;
+  padding: 0;
+  margin-bottom: 32px;
+  display: grid;
+  gap: 8px;
+  font-size: var(--t2);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+#limits:lang(zh-Hans) {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+@media (max-width: 1100px) {
+  .rest {
+    --k: 0.42;
+  }
+}
+@media (min-aspect-ratio: 17/20) and (max-width: 980px) {
+  /* the rings get the whole width, or their words would not fit on the coin */
+  .rest {
+    --r: min((100vw - 2 * var(--m) - 32px) / (1.105 * (1 + var(--k))), 420px);
+    grid-template-rows: auto auto;
+  }
+  .medals {
+    grid-area: 1/1/2/3;
+  }
+  .rest .side {
+    grid-area: 2/2;
+  }
+}
+@media (max-aspect-ratio: 17/20) {
+  .rest {
+    --k: 0.42;
+    --r: min((100vw - 2 * var(--m)) * 0.8, 520px);
+    min-height: 100svh;
+    padding: 40px var(--m) calc(var(--bot) + 24px);
+    display: block;
+  }
+  /* one above left, one below right, as the word NO on the first screen */
+  .medals {
+    display: block;
+  }
+  .medal,
+  .secret .medal {
+    margin-left: 0; /* seen from the other side: the depth is on the right */
+  }
+  .secret {
+    display: flex;
+    flex-direction: row-reverse;
+    align-items: center;
+    justify-content: space-between;
+    margin: calc(var(--r) * -0.13) 12px 0 0;
+  }
+  .secret p {
+    margin: 24px 0 0;
+    text-align: left;
+  }
+  .medal picture {
+    left: -4%;
+    top: -15.2%;
+  }
+  .medal ul {
+    inset: 28% 27.5% 27% 25%;
+    gap: 0.3em;
+  }
+  .rest .say {
+    margin-top: 32px;
+  }
+  .rest .sub {
+    margin-top: 8px;
+  }
+  .rest .side {
+    margin-top: 28px;
+  }
+  #limits {
+    margin-bottom: 24px;
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-width: 380px) {
+  .rest {
+    --r: calc((100vw - 2 * var(--m)) * 0.92);
+  }
+  .secret {
+    margin-top: calc(var(--r) * -0.05);
+  }
+}
+@media (max-width: 340px) {
+  .medal ul {
+    gap: 0.1em;
+  }
+}

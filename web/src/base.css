@@ -1,0 +1,316 @@
+/* Shared by every screen: colours, type sizes, margins, the main button. */
+:root {
+  --ground: #1fd283;
+  --ink: #07110c;
+  --held: #ff4015; /* only for "held" and "no" */
+  --paper: #f7f8f0;
+  /* four sizes, used everywhere: headline, key, body, small */
+  --t1: clamp(38px, min(4.1vw, 7svh), 84px);
+  --t2: clamp(20px, 1.67vw, 30px);
+  --t3: clamp(17px, 1.4vw, 24px);
+  --t4: clamp(14px, 1.05vw, 18px);
+  --m: 40px; /* page margin */
+  --col: clamp(340px, 27vw, 520px); /* right column */
+}
+@media (min-width: 1680px) and (min-height: 960px) {
+  :root {
+    --m: 56px;
+  }
+}
+/* a small window that is not upright */
+@media (min-aspect-ratio: 17/20) and (max-width: 760px) {
+  :root {
+    --t1: 30px;
+    --m: 28px;
+    --col: 288px;
+  }
+}
+/* upright: phones, and windows clearly higher than wide */
+@media (max-aspect-ratio: 17/20) {
+  :root {
+    --t1: min(9.2vw, 60px);
+    --t2: 20px;
+    --t3: 16px;
+    --t4: 14px;
+    --m: 20px;
+    --bot: max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-height: 740px) {
+  :root {
+    --t1: 6.6vw;
+  }
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font:
+    500 var(--t3) / 1.5 'Archivo Variable',
+    'Noto Sans SC Variable',
+    sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+a {
+  color: inherit;
+}
+.next {
+  font-weight: 700;
+  text-decoration: underline 2px;
+  text-underline-offset: 5px;
+}
+.next:hover {
+  text-decoration-thickness: 3px;
+}
+.skip {
+  position: absolute;
+  left: var(--m);
+  top: -80px;
+  z-index: 1;
+  padding: 12px 20px;
+  border-radius: 24px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+}
+.skip:focus-visible {
+  top: 12px;
+}
+h1,
+h2 {
+  font-weight: 800;
+  font-size: var(--t1);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  word-spacing: 0.06em;
+  white-space: pre-line;
+}
+h1:lang(zh-Hans),
+h2:lang(zh-Hans) {
+  font-weight: 700;
+  font-size: calc(var(--t1) * 0.92);
+  line-height: 1.24;
+  letter-spacing: 0;
+}
+.note {
+  font-size: var(--t4);
+  line-height: 1.4;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* The one main button of a screen. Only this is ever a solid block. */
+.go {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  text-decoration: none;
+  min-height: 64px;
+  padding: 0 16px;
+  border: 2px solid var(--ink);
+  border-radius: 32px;
+  font-weight: 800;
+  font-size: var(--t2);
+  letter-spacing: -0.005em;
+  transition:
+    transform 0.12s,
+    background 0.2s,
+    color 0.2s;
+}
+.go:lang(zh-Hans) {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.go:empty {
+  display: none; /* the program did not load: no button that does nothing */
+}
+.go.on {
+  background: var(--ink);
+  color: var(--paper);
+}
+.go.hot {
+  background: var(--held);
+  border-color: var(--held);
+  color: var(--ink);
+}
+.go:hover {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.go.on:hover {
+  background: #1b3527;
+}
+.go.hot:hover {
+  background: #ff5d38;
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.go:active {
+  transform: scale(0.965);
+}
+@media (max-aspect-ratio: 17/20) {
+  .go {
+    min-height: 56px;
+  }
+}
+
+/* a list to choose from: styled where the browser allows it, elsewhere the system menu opens instead */
+.menu {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-weight: 600;
+  font-size: var(--t4);
+  line-height: 1.2;
+  color: var(--ink);
+  background-color: transparent;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgb(7 17 12/0.6);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color 0.2s;
+}
+.menu:hover {
+  background-color: rgb(7 17 12/0.08);
+}
+.menu option {
+  color: var(--paper);
+  background-color: var(--ink);
+}
+@supports (appearance: base-select) {
+  .menu,
+  .menu::picker(select) {
+    appearance: base-select;
+  }
+  .menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .menu:open {
+    background-color: rgb(7 17 12/0.14);
+    box-shadow: inset 0 0 0 2px var(--ink);
+  }
+  .menu::picker-icon {
+    content: '';
+    margin-left: auto;
+    width: 7px;
+    height: 7px;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .menu:open::picker-icon {
+    transform: translateY(2px) rotate(225deg);
+  }
+  .menu::picker(select) {
+    position-area: block-end span-inline-start;
+    margin: 8px 0 0;
+    min-width: 176px;
+    padding: 6px;
+    border: 0;
+    border-radius: 18px;
+    background: var(--ink);
+    color: var(--paper);
+    box-shadow: 0 0 0 8px var(--ground); /* the ring keeps it off the black N and the words below */
+  }
+  .menu option {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 12px;
+  }
+  .menu option:hover {
+    background-color: #1b3527;
+  }
+  .menu option:focus-visible {
+    outline: 2px solid var(--paper);
+    outline-offset: -2px;
+  }
+  .menu option::checkmark {
+    content: '';
+    order: 1;
+    margin-left: auto;
+    width: 6px;
+    height: 11px;
+    border: solid;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+}
+.menu:lang(zh-Hans),
+.menu option:lang(zh-Hans) {
+  font-weight: 700;
+}
+
+/* ---------- the screens below the first ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+.eyes,
+.check,
+.rest {
+  position: relative;
+  min-height: 100svh;
+  overflow: hidden;
+  text-wrap: pretty;
+}
+/* Chinese breaks after a comma or a full stop, never inside a word */
+.eyes:lang(zh-Hans),
+.check:lang(zh-Hans),
+.rest:lang(zh-Hans) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* Windows high contrast throws our colours and shadows away: what they said is said with lines and system colours. */
+@media (forced-colors: active) {
+  .go,
+  .menu,
+  #views,
+  .who {
+    border: 1px solid;
+  }
+  #views [aria-pressed='true'],
+  .who [aria-pressed='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* controls that do nothing until the program runs */
+html:not(.ready) :is(.ctl, #lang, .bud) {
+  visibility: hidden;
+}

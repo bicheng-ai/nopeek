@@ -1,0 +1,417 @@
+/* One thick black board. Twelve eyes are drilled into it, and one tube with what is left of the budget. */
+.eyes {
+  /* the width of an eye; everything on the board is measured in it. As large as the words around it leave room for. */
+  --d: min(
+    11.1vw,
+    max(88px, (95svh - var(--fixed) - 1.02 * var(--t1) - 2.2 * var(--t2) - 5.6 * var(--t3) - 2.8 * var(--t4)) / 2.53)
+  );
+  --fixed: 150px;
+  --u: calc(var(--d) / 2); /* one unit of the 3D scene: the radius of the ring */
+  display: grid;
+  grid-template: auto auto 1fr auto / minmax(0, 1fr) var(--col);
+  gap: 0 40px;
+  padding: clamp(32px, 5svh, 64px) var(--m) 40px;
+}
+.eyes h2,
+.slab {
+  grid-column: 1/-1;
+}
+
+/* who is looking: the one thing to press here */
+.look {
+  display: contents;
+}
+.who {
+  align-self: center;
+  justify-self: start;
+  display: flex;
+  margin: 20px 0 28px;
+  border-radius: 32px;
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.who button {
+  min-height: 64px;
+  padding: 0 28px;
+  border-radius: 32px;
+  font-weight: 800;
+  font-size: var(--t2);
+  letter-spacing: -0.005em;
+  transition: background-color 0.2s;
+}
+.who button:lang(zh-Hans) {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+.who [aria-pressed='false']:hover {
+  background: rgb(7 17 12/0.12);
+}
+.who [aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--paper);
+}
+.told {
+  align-self: center;
+  margin: 0 0 8px;
+  display: grid;
+  align-content: center;
+  min-height: 4.05em;
+  font-weight: 700;
+  line-height: 1.35;
+  text-wrap: balance;
+}
+
+/* the board: lit from the upper right, so its side shows on the left and its shadow falls there too */
+.slab {
+  align-self: start;
+  margin-left: 20px;
+  padding: calc(var(--d) * 0.2) calc(var(--d) * 0.15) calc(var(--d) * 0.17);
+  display: grid;
+  grid-template-columns: 6fr 1fr;
+  border-radius: 16px;
+  color: var(--paper);
+  text-align: center;
+  background: linear-gradient(105deg, #3a463f 0, #18221c 32%, #07110c 70%, #18261e 100%);
+  box-shadow:
+    inset -1px 1.5px 0 rgb(247 248 240/0.28),
+    -2px -0.7px #0a2a1b,
+    -4px -1.4px #0a2a1b,
+    -6px -2.2px #0a2a1b,
+    -8px -2.9px #0a2a1b,
+    -10px -3.6px #0a2a1b,
+    -12px -4.3px #0a2a1b,
+    -14px -5px #0a2a1b,
+    -16px -5.8px #0a2a1b,
+    -18px -6.5px #0a2a1b,
+    -20px -7.2px #0a2a1b,
+    -30px 16px 26px rgb(7 17 12/0.42);
+}
+.slab b {
+  display: block;
+  font-size: var(--t2);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.slab b ~ span {
+  display: block;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.board {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: calc(var(--d) * 0.16) 0;
+}
+.board a {
+  display: block;
+  scroll-margin-bottom: 16px; /* the whole focus ring stays in view */
+  text-decoration: none;
+}
+.board a:hover b {
+  text-decoration: underline 2px;
+  text-underline-offset: 4px;
+}
+.slab :focus-visible {
+  outline-color: var(--paper);
+  border-radius: 12px;
+}
+
+/* an eye: hole, lids, coin. The pictures come from the first screen's own 3D scene. */
+.eye {
+  position: relative;
+  display: block;
+  width: var(--d);
+  height: var(--d);
+  margin: 0 auto 8px;
+}
+.eye i {
+  position: absolute;
+}
+.eye .nr {
+  right: -0.1em;
+  top: -0.25em;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 1;
+}
+.eye .hole {
+  inset: 17%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 66% 66%, #1aa868, #0b4a2e 85%);
+}
+.eye .iris {
+  left: -10.57%;
+  top: -1.45%;
+  width: 109.4%;
+  aspect-ratio: 420/387;
+  background: url(../parts/iris.webp) 0 0/1000% 100%;
+}
+.veto .eye::after {
+  /* the veto itself is public: these ticks are lit for everyone */
+  content: '';
+  position: absolute;
+  left: -25.95%;
+  top: -16.93%;
+  width: 126.5%;
+  aspect-ratio: 1300/1360;
+  background: url(../parts/red.webp) 0 0/100% 100%;
+}
+.eye .money {
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  width: calc(73.13% * var(--size));
+  aspect-ratio: 420/274;
+  translate: -33.3% -40.2%;
+  background: url(../parts/paper.webp) 0 0/100% 100%;
+  filter: drop-shadow(calc(var(--d) * -0.02) calc(var(--d) * 0.025) calc(var(--d) * 0.02) rgb(7 17 12/0.55));
+  transform: translate(-16%, -8%) scale(0.5);
+  opacity: 0;
+}
+.eye .hot {
+  background-image: url(../parts/hot.webp);
+}
+.eye .out {
+  transform: none;
+  opacity: 1;
+}
+/* no line in our record: neither open nor shut, so no eye is drawn */
+.gap .eye > :not(.nr) {
+  display: none;
+}
+.gap .eye::before {
+  content: '';
+  position: absolute;
+  inset: 3%;
+  border: 3px dashed rgb(247 248 240/0.55);
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .eye .money {
+    transition:
+      transform 0.16s ease-out,
+      opacity 0.08s;
+  }
+}
+
+/* the budget: a tube of coins, in the same scale as the eyes */
+.budget {
+  --u: calc(var(--d) * 0.46); /* a little smaller: three lines of words have to fit below it */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+.slab #after {
+  font-size: var(--t4);
+  white-space: nowrap;
+}
+.tube {
+  position: relative;
+  width: calc(var(--u) * 2.191);
+  height: calc(var(--u) * 4.983);
+  margin-top: -1.5%;
+}
+.tube i,
+.bore {
+  position: absolute;
+}
+.rim {
+  inset: 0;
+  background: url(../parts/tube_v.webp) 0 0/100% 100%;
+}
+.bore {
+  left: calc(var(--u) * 0.5728);
+  top: calc(var(--u) * 0.3577);
+  width: calc(var(--u) * 1.28);
+  height: calc(var(--u) * 4.28);
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(110deg, #06281a, #117a4b);
+}
+.stack {
+  left: calc(var(--u) * -0.1875);
+  top: 0;
+  width: calc(var(--u) * 1.2896);
+  height: calc(var(--u) * 4.367);
+  background:
+    linear-gradient(90deg, rgb(7 17 12/0.5), transparent 45% 72%, rgb(7 17 12/0.35)),
+    url(../parts/stack_v.webp) 0 0/100% 100%;
+  transform: translateY(calc((1 - var(--level, 0)) * 4.25 * var(--u)));
+}
+.shut {
+  left: calc(var(--u) * -0.355);
+  top: calc(var(--u) * -0.1);
+  width: calc(var(--u) * 1.483);
+  height: calc(var(--u) * 4.38);
+  background: url(../parts/shut_v.webp) 0 0/100% 100%;
+  transform: translateY(-102%);
+}
+.closed .shut {
+  transform: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .stack,
+  .shut {
+    transition: transform 0.42s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+}
+
+.run {
+  margin-top: 28px;
+}
+.run {
+  grid-column: 1/-1;
+  line-height: 1.4;
+}
+.run .next {
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .eyes {
+    --fixed: 160px;
+  }
+  .who button {
+    padding: 0 20px;
+  }
+}
+@media (min-aspect-ratio: 17/20) and (max-height: 720px) {
+  .eyes {
+    --fixed: 168px;
+    padding-bottom: 24px;
+  }
+  .who {
+    margin: 12px 0 20px;
+  }
+  .who button {
+    min-height: 52px;
+  }
+  .run {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 900px) {
+  .eyes {
+    --col: 300px;
+  }
+  .who button {
+    padding: 0 10px;
+  }
+}
+@media (min-aspect-ratio: 17/20) and (max-width: 760px) {
+  .slab b ~ span {
+    padding-inline: 4px;
+  }
+  /* no room for the sentence beside the switch */
+  .eyes .told,
+  .run {
+    grid-column: 1/-1;
+  }
+  .told {
+    margin-bottom: 20px;
+    min-height: 2.7em;
+  }
+  .slab b ~ span {
+    font-size: var(--t4);
+  }
+}
+@media (max-aspect-ratio: 17/20) {
+  .eyes {
+    --d: 24.4vw;
+    display: block;
+    overflow: visible;
+    padding: 56px var(--m) 40px;
+  }
+  .look {
+    /* the board is taller than a phone, so the switch stays in reach, and with it the reason for what it shows */
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    margin: 8px calc(var(--m) * -1) 0;
+    padding: 12px var(--m) 8px;
+    background: var(--ground);
+  }
+  .who {
+    justify-self: stretch;
+    margin: 0 0 12px;
+    border-radius: 24px;
+  }
+  .who button {
+    flex: auto;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 24px;
+    font-size: var(--t3);
+  }
+  .told {
+    margin: 0;
+    min-height: 1.35em;
+    align-content: start;
+  }
+  .slab {
+    display: block;
+    margin: 16px 0 0 10px;
+    padding: 24px 6px 24px;
+  }
+  .board {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px 0;
+  }
+  .board a {
+    scroll-margin-top: 160px; /* clear of the switch and its sentence when it gets the focus */
+  }
+  .slab b ~ span,
+  .nr {
+    font-size: 15px;
+    letter-spacing: -0.01em;
+  }
+  .budget {
+    --u: calc(var(--d) / 2);
+    margin-top: 28px;
+  }
+  .tube {
+    width: calc(var(--u) * 5.119);
+    height: calc(var(--u) * 2.019);
+    margin: 0 0 10px;
+  }
+  .rim {
+    background-image: url(../parts/tube_h.webp);
+  }
+  .bore {
+    left: calc(var(--u) * 0.5056);
+    top: calc(var(--u) * 0.389);
+    width: calc(var(--u) * 4.28);
+    height: calc(var(--u) * 1.28);
+  }
+  .stack {
+    left: calc(var(--u) * -0.327);
+    top: calc(var(--u) * 0.021);
+    width: calc(var(--u) * 4.752);
+    height: calc(var(--u) * 1.135);
+    background: url(../parts/stack_h.webp) 0 0/100% 100%;
+    transform: translateX(calc((1 - var(--level, 0)) * -4.25 * var(--u)));
+  }
+  .shut {
+    left: calc(var(--u) * -0.419);
+    top: calc(var(--u) * -0.09);
+    width: calc(var(--u) * 4.808);
+    height: calc(var(--u) * 1.314);
+    background-image: url(../parts/shut_h.webp);
+    transform: translateX(-102%);
+  }
+  .run {
+    margin-top: 40px;
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-width: 360px) {
+  .who button,
+  .slab b ~ span {
+    font-size: 14px;
+  }
+}

@@ -1,0 +1,279 @@
+/* One quiet row on top, the word NO, one big number, one headline of the same size, one action. */
+.hero {
+  position: relative;
+  height: 100svh;
+  min-height: 600px;
+  overflow: hidden;
+  isolation: isolate;
+}
+#gl,
+#flat {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  display: block;
+}
+#flat,
+.nogl #gl {
+  display: none;
+}
+.nogl #flat {
+  display: block;
+}
+
+/* who this is and what is left */
+.hero .top {
+  position: absolute;
+  inset: 0 0 auto;
+  padding: 24px var(--m) 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.hero .top > * {
+  pointer-events: auto;
+}
+.hero .brand svg {
+  display: block;
+  height: 34px;
+}
+.hero .bud {
+  position: absolute;
+  top: 92px;
+  right: var(--m);
+  text-align: right;
+  font-size: var(--t4);
+  line-height: 1.4;
+}
+.hero .bud b {
+  display: block;
+  font-weight: 800;
+  font-size: var(--t1);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+#lang {
+  margin-left: auto;
+  width: 128px;
+}
+
+/* left, what to read; right, what to press */
+.hero .foot {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 0 var(--m) var(--m);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--col);
+  gap: 40px;
+  align-items: end;
+  pointer-events: none;
+}
+.hero .foot > * {
+  pointer-events: auto;
+}
+.hero .sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 16px;
+  margin-top: 20px;
+  line-height: 1.4;
+}
+#st {
+  height: 1.35em;
+  line-height: 1.35;
+  font-weight: 700;
+  display: flex;
+  align-items: flex-end;
+  margin-bottom: 16px;
+  text-wrap: balance;
+}
+/* the quiet way down to the rest of the page */
+.hero .next {
+  white-space: nowrap;
+}
+.hero .note {
+  margin-top: 16px;
+}
+
+/* the controls */
+.hero .ctl {
+  position: absolute;
+  top: 24px;
+  right: calc(var(--m) + 144px);
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  gap: 24px;
+  font-size: var(--t4);
+  font-weight: 600;
+  white-space: nowrap;
+}
+#views {
+  display: flex;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px rgb(7 17 12/0.6);
+}
+#views button {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 24px;
+  transition: background 0.2s;
+}
+#views [aria-pressed='true'] {
+  background: rgb(7 17 12/0.14);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+#views [aria-pressed='false']:hover {
+  background: rgb(7 17 12/0.08);
+}
+.hero .play {
+  display: flex;
+  gap: 16px;
+}
+.hero .play button {
+  min-width: 44px;
+  min-height: 44px;
+  text-align: right;
+}
+.hero .play button:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 6px;
+}
+
+@media (min-aspect-ratio: 17/20) and (max-width: 1100px) {
+  #st {
+    text-wrap: wrap; /* two lines, clear of the ring */
+    margin-right: -24px;
+  }
+}
+/* small windows that are not upright, such as a laptop zoomed to 200%: the row on top closes up */
+@media (min-aspect-ratio: 17/20) and (max-width: 760px) {
+  #lang {
+    width: auto;
+  }
+  .hero .ctl {
+    right: calc(var(--m) + 116px);
+    gap: 8px;
+  }
+  .hero .play {
+    gap: 4px;
+  }
+  #views button {
+    padding: 0 10px;
+  }
+}
+@media (min-aspect-ratio: 17/20) and (max-width: 680px) {
+  /* no room left beside the name */
+  .hero .play {
+    position: absolute;
+    top: 142px;
+    right: -116px;
+  }
+}
+@media (max-aspect-ratio: 17/20) {
+  .hero {
+    min-height: 560px;
+  }
+  .hero .top {
+    padding-top: 8px;
+  }
+  .hero .bud {
+    top: 64px;
+  }
+  .hero .bud b {
+    font-size: var(--t2);
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  #lang {
+    width: auto;
+  }
+  #lang::picker-icon {
+    margin-left: 0;
+  }
+  .hero .foot {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-bottom: calc(var(--bot) + 68px);
+  }
+  .hero h1:lang(zh-Hans) {
+    word-break: keep-all;
+  }
+  .hero .sub {
+    display: block;
+    margin-top: 8px;
+    text-wrap: balance;
+  }
+  .hero .next {
+    display: block;
+    width: fit-content;
+    margin-top: 4px;
+  }
+  #st {
+    height: 2.7em;
+    margin: 16px 0 8px;
+    font-weight: 650;
+  }
+  .hero .note {
+    margin-top: 8px;
+    text-wrap: balance;
+  }
+  .hero .ctl {
+    inset: auto var(--m) var(--bot);
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  #views button {
+    padding: 0 8px;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .hero .play {
+    gap: 8px;
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-height: 740px) {
+  .hero .foot {
+    padding-bottom: calc(var(--bot) + 60px);
+  }
+  .hero .sub {
+    margin-top: 4px;
+  }
+  .hero .next {
+    margin-top: 0;
+  }
+  #st {
+    margin: 2px 0 6px;
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-width: 380px) {
+  #views button {
+    padding: 0 6px;
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-width: 360px) {
+  /* no room beside the word: the budget gets its own line under the name */
+  .hero .bud {
+    top: 54px;
+    right: auto;
+    left: var(--m);
+  }
+  .hero .bud b {
+    display: inline;
+    margin: 0 0.3em;
+  }
+}
+
+/* The Chinese font at the weights of the approved design, which had only 500, 700 and 900. */
+.hero .ctl:lang(zh-Hans),
+#st:lang(zh-Hans) {
+  font-weight: 700;
+}

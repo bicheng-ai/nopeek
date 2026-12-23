@@ -1,0 +1,164 @@
+{
+  "chainId": 97,
+  "explorer": "https://testnet.bscscan.com",
+  "agentBudget": "0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f",
+  "accountId": "1",
+  "decimals": 6,
+  "funded": {
+    "amount": "300123457",
+    "tx": "0x93f09f698eb473ae0ac56a018d83894062045f8585aaa237ec75c4adb759c734",
+    "url": "https://testnet.bscscan.com/tx/0x93f09f698eb473ae0ac56a018d83894062045f8585aaa237ec75c4adb759c734"
+  },
+  "limits": {
+    "perPayment": "50000000",
+    "perPeriod": "100000000",
+    "periodSeconds": 300,
+    "holdAbove": "10000000",
+    "holdSeconds": 90
+  },
+  "auditor": {
+    "payments": [1, 2],
+    "tx": "0xe35c88804cd953e2cd81169af7473b5299b348a906f193748bfcf2ce764f34ba",
+    "url": "https://testnet.bscscan.com/tx/0xe35c88804cd953e2cd81169af7473b5299b348a906f193748bfcf2ce764f34ba"
+  },
+  "counts": {
+    "transactions": 30,
+    "checks": 92,
+    "refusals": 39,
+    "outsiderRefusals": 26
+  },
+  "payments": [
+    {
+      "index": 0,
+      "memo": "invoice-001",
+      "requested": "1000001",
+      "accepted": "1000001",
+      "outcome": "instant",
+      "payTx": "0x7b4350ceabc28553047e5acd4969abb648878fd118fabd0f1eec8b128d504849",
+      "payUrl": "https://testnet.bscscan.com/tx/0x7b4350ceabc28553047e5acd4969abb648878fd118fabd0f1eec8b128d504849",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 1,
+      "memo": "invoice-002",
+      "requested": "3210001",
+      "accepted": "3210001",
+      "outcome": "instant",
+      "payTx": "0x40399e38416972ac188513fdd88652fd5065f2fbfb77686782dcdca510fe832d",
+      "payUrl": "https://testnet.bscscan.com/tx/0x40399e38416972ac188513fdd88652fd5065f2fbfb77686782dcdca510fe832d",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 2,
+      "memo": "invoice-003",
+      "requested": "20250003",
+      "accepted": "20250003",
+      "outcome": "released",
+      "payTx": "0xab8863b3289a9fa1103b094b3342f57abc8959e21818531f9a4786d0ac612bed",
+      "payUrl": "https://testnet.bscscan.com/tx/0xab8863b3289a9fa1103b094b3342f57abc8959e21818531f9a4786d0ac612bed",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 3,
+      "memo": "invoice-004",
+      "requested": "30330007",
+      "accepted": "30330007",
+      "outcome": "vetoed",
+      "payTx": "0x330ebae317c25edc9be115207a325b99ed7456063be4ee85e3a37d490f28bba1",
+      "payUrl": "https://testnet.bscscan.com/tx/0x330ebae317c25edc9be115207a325b99ed7456063be4ee85e3a37d490f28bba1",
+      "closeTx": "0x62567e8d02387c6eb8d29e8a2489d5a73c209097a54b9db4c941122dfbad2312",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x62567e8d02387c6eb8d29e8a2489d5a73c209097a54b9db4c941122dfbad2312"
+    },
+    {
+      "index": 4,
+      "memo": "invoice-005",
+      "requested": "60000011",
+      "accepted": "0",
+      "outcome": "over per-payment cap",
+      "payTx": "0x2cdc4414aa4ac5db6d9a7d9a35f2a0fc02b98cf26846df922243dcde7f3204b0",
+      "payUrl": "https://testnet.bscscan.com/tx/0x2cdc4414aa4ac5db6d9a7d9a35f2a0fc02b98cf26846df922243dcde7f3204b0",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 5,
+      "memo": "invoice-006",
+      "requested": "4440013",
+      "accepted": "4440013",
+      "outcome": "instant",
+      "payTx": "0x568a6ce5d06b0b03346501d9f064ca7c8f66cc0001e9fe125bc626c821ef4769",
+      "payUrl": "https://testnet.bscscan.com/tx/0x568a6ce5d06b0b03346501d9f064ca7c8f66cc0001e9fe125bc626c821ef4769",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 6,
+      "memo": "invoice-007",
+      "requested": "25750017",
+      "accepted": "25750017",
+      "outcome": "released",
+      "payTx": "0xb6290d5e1ca92a020c989e42a51b7bbc1107f38d4b79987d0dc9eccddabbd927",
+      "payUrl": "https://testnet.bscscan.com/tx/0xb6290d5e1ca92a020c989e42a51b7bbc1107f38d4b79987d0dc9eccddabbd927",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 7,
+      "memo": "invoice-008",
+      "requested": "40000019",
+      "accepted": "0",
+      "outcome": "over period cap",
+      "payTx": "0x32513e47c29ab11557cdb74daaac16af73392002932d143ca4c399f1c8d15a6c",
+      "payUrl": "https://testnet.bscscan.com/tx/0x32513e47c29ab11557cdb74daaac16af73392002932d143ca4c399f1c8d15a6c",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 8,
+      "memo": "invoice-009",
+      "requested": "70000023",
+      "accepted": "0",
+      "outcome": "over per-payment cap",
+      "payTx": "0x64d7115feb5e50bdd114454b1e888c7beebf55f14f2bc3bcf748b5d52e965c41",
+      "payUrl": "https://testnet.bscscan.com/tx/0x64d7115feb5e50bdd114454b1e888c7beebf55f14f2bc3bcf748b5d52e965c41",
+      "closeTx": "0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da"
+    },
+    {
+      "index": 9,
+      "memo": "invoice-101",
+      "requested": "40000029",
+      "accepted": "40000029",
+      "outcome": "released",
+      "payTx": "0x85beed92166ddb139917fbe63bfd12f22402f2b84dd943aa884bd4db2b2aabe2",
+      "payUrl": "https://testnet.bscscan.com/tx/0x85beed92166ddb139917fbe63bfd12f22402f2b84dd943aa884bd4db2b2aabe2",
+      "closeTx": "0x22ed0dc4542300385e2bfb540ed493ccdea9847cf9f240b6b24e3fee4571d5fb",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x22ed0dc4542300385e2bfb540ed493ccdea9847cf9f240b6b24e3fee4571d5fb"
+    },
+    {
+      "index": 10,
+      "memo": "invoice-102",
+      "requested": "2000031",
+      "accepted": "2000031",
+      "outcome": "instant",
+      "payTx": "0x6fd34618af18ce7436ed0cd410d47a914d6ad2abad79b809e158e22709fa833a",
+      "payUrl": "https://testnet.bscscan.com/tx/0x6fd34618af18ce7436ed0cd410d47a914d6ad2abad79b809e158e22709fa833a",
+      "closeTx": "0x42f7b45537b75e563441404d89cfc8414a88f612bc4e18f5a5c7fc33b20ca3b5",
+      "closeUrl": "https://testnet.bscscan.com/tx/0x42f7b45537b75e563441404d89cfc8414a88f612bc4e18f5a5c7fc33b20ca3b5"
+    },
+    {
+      "index": 11,
+      "memo": "invoice-103",
+      "requested": "22000037",
+      "accepted": "22000037",
+      "outcome": "released",
+      "payTx": "0x0c5873344a5539e08e3e563d61cfbedb981e0181ec5fd99e4acbfe60ad6e8526",
+      "payUrl": "https://testnet.bscscan.com/tx/0x0c5873344a5539e08e3e563d61cfbedb981e0181ec5fd99e4acbfe60ad6e8526",
+      "closeTx": "0xd51a3d6afd8734593effb1f215cac9f6f152da557a4b741fe470c1b403b20c52",
+      "closeUrl": "https://testnet.bscscan.com/tx/0xd51a3d6afd8734593effb1f215cac9f6f152da557a4b741fe470c1b403b20c52"
+    }
+  ]
+}
