@@ -104,12 +104,7 @@
 .rest .note {
   margin-top: 16px;
 }
-.rest .by {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 24px;
-}
-.rest .by a {
+.rest .note a {
   display: inline-block;
   padding: 8px 0;
   text-underline-offset: 4px;
