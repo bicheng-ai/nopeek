@@ -50,6 +50,7 @@
 }
 .hero .bud b {
   display: block;
+  font-stretch: 120%;
   font-weight: 800;
   font-size: var(--t1);
   line-height: 1.05;
@@ -94,6 +95,7 @@
   gap: 0 16px;
   margin-top: 4px;
   line-height: 1.4;
+  text-wrap: pretty;
 }
 #st {
   height: 1.35em;

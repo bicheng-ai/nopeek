@@ -1,13 +1,13 @@
 // Every word on the page, one block per screen. In the HTML: data-t="screen.key" fills the text, data-label the
 // aria-label. Text that changes while the page runs is read with t() inside an onLang() callback.
 const en = {
-  title: 'NoPeek: an encrypted wallet for AI agents',
-  desc: 'An encrypted wallet for AI agents. Large payments are held first, so you can still say no. Built with Zama on BNB Smart Chain testnet.',
+  title: 'NoPeek: a private wallet for AI agents',
+  desc: 'A private wallet for AI agents. Large payments are held first, so you can still say no. Built with Zama on BNB Smart Chain testnet.',
   skip: 'Skip to the twelve payments',
   hero: {
     h1: 'Let your AI agent\u00a0pay.\nYou can still say no.',
-    what: 'An encrypted wallet for AI agents.',
-    sub: 'Small payments go through. Big ones wait. Outsiders never see how much.',
+    what: 'A private wallet for AI agents.',
+    sub: 'Small payments go through. Big ones wait. Payment amounts stay encrypted.',
     next: 'Take a peek',
     note: 'Testnet replay, sped up. No real money.',
     views: 'View',
@@ -139,13 +139,13 @@ const en = {
 };
 
 const zh: typeof en = {
-  title: 'NoPeek：给 AI 代理用的加密钱包',
-  desc: '给 AI 代理用的加密钱包。大额付款先扣住，你来得及说不。用 Zama 加密，跑在 BNB 智能链测试网上。',
+  title: 'NoPeek：给 AI 代理用的隐私钱包',
+  desc: '给 AI 代理用的隐私钱包。大额付款先扣住，你来得及说不。用 Zama 加密，跑在 BNB 智能链测试网上。',
   skip: '跳到十二笔付款',
   hero: {
     h1: '让 AI 替你付钱，\n你还能说不',
-    what: '给 AI 代理用的加密钱包',
-    sub: '小额自动付，大额先停一停。付了多少，外人看不到。',
+    what: '给 AI 代理用的隐私钱包',
+    sub: '小额自动付，大额先停一停。付款金额加密，外人看不到。',
     next: '偷看一眼',
     note: '测试网加速重播，没有真钱。',
     views: '视角',

@@ -53,6 +53,7 @@ body {
   color: var(--ink);
   font:
     500 var(--t3) / 1.5 'Archivo Variable',
+    'Glow Sans SC',
     'Noto Sans SC Variable',
     sans-serif;
   overflow-x: hidden;
@@ -98,21 +99,31 @@ a {
 .skip:focus-visible {
   top: 12px;
 }
+/* wide, like the big NO and the number on the coin */
 h1,
 h2 {
+  font-family: 'Archivo Variable', 'Glow Sans SC Extended', 'Noto Sans SC Variable', sans-serif;
+  font-stretch: 120%;
   font-weight: 800;
   font-size: var(--t1);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
   word-spacing: 0.06em;
   white-space: pre-line;
 }
 h1:lang(zh-Hans),
 h2:lang(zh-Hans) {
-  font-weight: 900;
-  line-height: 1.16;
-  letter-spacing: -0.02em;
-  word-spacing: -0.06em;
+  font-size: calc(var(--t1) * 0.94);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  word-spacing: -0.12em;
+}
+/* English is longer: keep it on two lines where the column is narrow */
+@media (min-aspect-ratio: 17/20) and (max-width: 1160px), (max-aspect-ratio: 17/20) and (min-height: 741px) {
+  h1:lang(en),
+  h2:lang(en) {
+    font-size: calc(var(--t1) * 0.86);
+  }
 }
 .note {
   font-size: var(--t4);
