@@ -116,6 +116,7 @@
   display: flex;
   align-items: flex-end;
   font-weight: 700;
+  font-size: var(--t2);
   line-height: 1.35;
   text-wrap: balance;
   white-space: pre-line;

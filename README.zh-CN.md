@@ -33,7 +33,7 @@ NoPeek 给代理设限额，同时让金额和限额保持加密。背后的合�
 5. 等待期间主人可以否决，钱回到预算。时间到了，任何人都能放行给服务方。在有人放行之前，主人仍然可以否决。
 6. 主人可以让审计方看指定的几笔付款，或当下总额的快照。审计方一开始什么都看不到。
 
-细节见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（英文）。
+细节见 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)（英文），包括[上主网前要做什么](docs/ARCHITECTURE.md#extending-it-and-what-mainnet-needs)。
 
 ## 谁看得到什么
 

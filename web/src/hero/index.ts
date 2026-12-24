@@ -133,7 +133,7 @@ export function startHero() {
       // N top left, O bottom right, as large as they fit
       V.a = -0.42;
       V.b = 0.09;
-      const top = W > 360 ? 62 : 84; // below that the budget has a line of its own
+      const top = W > 360 && H > 740 ? 62 : 84; // below that the budget has a line of its own
       const room = H - footH - 20 - top;
       let s = W / 2.72;
       let x = 0;

@@ -5,10 +5,10 @@
   --held: #ff4015; /* only for "held" and "no" */
   --paper: #f7f8f0;
   /* four sizes, used everywhere: headline, key, body, small */
-  --t1: clamp(38px, min(4.1vw, 7svh), 84px);
+  --t1: clamp(38px, min(4.6vw, 7.6svh), 96px);
   --t2: clamp(20px, 1.67vw, 30px);
   --t3: clamp(17px, 1.4vw, 24px);
-  --t4: clamp(14px, 1.05vw, 18px);
+  --t4: clamp(15px, 1.1vw, 19px);
   --m: 40px; /* page margin */
   --col: clamp(340px, 27vw, 520px); /* right column */
 }
@@ -109,10 +109,10 @@ h2 {
 }
 h1:lang(zh-Hans),
 h2:lang(zh-Hans) {
-  font-weight: 700;
-  font-size: calc(var(--t1) * 0.92);
-  line-height: 1.24;
-  letter-spacing: 0;
+  font-weight: 900;
+  line-height: 1.16;
+  letter-spacing: -0.02em;
+  word-spacing: -0.06em;
 }
 .note {
   font-size: var(--t4);

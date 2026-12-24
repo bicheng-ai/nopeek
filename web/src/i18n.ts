@@ -1,12 +1,13 @@
 // Every word on the page, one block per screen. In the HTML: data-t="screen.key" fills the text, data-label the
 // aria-label. Text that changes while the page runs is read with t() inside an onLang() callback.
 const en = {
-  title: 'NoPeek: you can still say no',
-  desc: 'Give your AI agent an encrypted budget. Large payments are held first, so you can still say no. Built with Zama on BNB Smart Chain testnet.',
+  title: 'NoPeek: an encrypted wallet for AI agents',
+  desc: 'An encrypted wallet for AI agents. Large payments are held first, so you can still say no. Built with Zama on BNB Smart Chain testnet.',
   skip: 'Skip to the twelve payments',
   hero: {
-    h1: 'Give your AI agent\u00a0a\u00a0budget.\nYou can still say no.',
-    sub: 'Big payments wait. Outsiders never see the amount.',
+    h1: 'Let your AI agent\u00a0pay.\nYou can still say no.',
+    what: 'An encrypted wallet for AI agents.',
+    sub: 'Small payments go through. Big ones wait. Outsiders never see how much.',
     next: 'Take a peek',
     note: 'Testnet replay, sped up. No real money.',
     views: 'View',
@@ -25,11 +26,11 @@ const en = {
     budo: 'Budget',
     // The sentence above the button, by story line (see Line in hero/story.ts).
     s0: 'The bills are in.',
-    p0: '1.00. Paid.',
-    p1: '3.21. Paid.',
+    p0: '1.00 is small. Paid.',
+    p1: '3.21 is small. Paid.',
     a2: '20.25 arrives.',
-    h2: '20.25 is held.',
-    r2: 'Nobody said no. It goes.',
+    h2: '20.25 is big. Held.',
+    r2: 'Nobody said no. Paid.',
     a3: '30.33 arrives.',
     h3: (n: number) => `30.33 is held. ${n} s to say no.`,
     v: 'No. 30.33 is back.',
@@ -82,7 +83,7 @@ const en = {
   },
   check: {
     h2: 'Go on.\nTry to open it.',
-    sub: 'Live from the chain. No wallet.',
+    sub: 'Pick a real payment. See if you can read the amount.',
     pick: 'Payment to check',
     option: (n: number, end: 'released' | 'vetoed') => `Payment ${n}, ${end}`,
     s: {
@@ -138,12 +139,13 @@ const en = {
 };
 
 const zh: typeof en = {
-  title: 'NoPeek：你还能说不',
-  desc: '给 AI 代理一笔加密预算。大额付款先扣住，你来得及说不。用 Zama 加密，跑在 BNB 智能链测试网上。',
+  title: 'NoPeek：给 AI 代理用的加密钱包',
+  desc: '给 AI 代理用的加密钱包。大额付款先扣住，你来得及说不。用 Zama 加密，跑在 BNB 智能链测试网上。',
   skip: '跳到十二笔付款',
   hero: {
-    h1: '给 AI 代理一笔预算。\n你还能说不。',
-    sub: '大额先扣住。金额，外人看不到。',
+    h1: '让 AI 替你付钱，\n你还能说不',
+    what: '给 AI 代理用的加密钱包',
+    sub: '小额自动付，大额先停一停。付了多少，外人看不到。',
     next: '偷看一眼',
     note: '测试网加速重播，没有真钱。',
     views: '视角',
@@ -161,13 +163,13 @@ const zh: typeof en = {
     hid: '已加密',
     budo: '预算',
     s0: '账单来了。',
-    p0: '1.00，付了。',
-    p1: '3.21，付了。',
+    p0: '1.00 是小额，付了。',
+    p1: '3.21 是小额，付了。',
     a2: '20.25 来了。',
-    h2: '20.25，扣住。',
-    r2: '没人说不，放行。',
+    h2: '20.25 是大额，先扣住。',
+    r2: '没人说不，付出去了。',
     a3: '30.33 来了。',
-    h3: (n) => `30.33 扣住了，还有 ${n} 秒。`,
+    h3: (n) => `30.33 扣住了，还剩 ${n} 秒。`,
     v: '不。30.33 回来了。',
     r3: '时间到，30.33 走了。',
     p4: '60.00 超过上限，转出 0。',
@@ -217,8 +219,8 @@ const zh: typeof en = {
     next: '打开一笔试试',
   },
   check: {
-    h2: '不信？\n打开看看。',
-    sub: '直接连到链上，不用钱包。',
+    h2: '不信？\n打开看看',
+    sub: '挑一笔真的付款，看你能不能看到金额。',
     pick: '要查的付款',
     option: (n, end) => `第 ${n} 笔，${end === 'vetoed' ? '被否决' : '已放行'}`,
     s: {
@@ -261,7 +263,7 @@ const zh: typeof en = {
     code: (handle) => `代替金额的代号：${handle}`,
   },
   rest: {
-    h2: '藏起来的，\n只有金额。',
+    h2: '藏起来的，\n只有金额',
     sub: '硬币上的，都公开。',
     pub: ['谁付给谁', '何时付、付几次', '换入换出的金额', '每一次否决', '账单编号'],
     hid: '金额',

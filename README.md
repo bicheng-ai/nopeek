@@ -33,7 +33,7 @@ NoPeek puts limits on the agent and keeps the amounts and the limits encrypted. 
 5. While a payment waits, the owner can veto it and the money returns to the budget. Once the waiting time is over, anyone can release it to the vendor. The owner can still veto until someone does.
 6. The owner can let an auditor read chosen payments, or a snapshot of the current totals. The auditor starts with no access.
 
-More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), including [what mainnet needs](docs/ARCHITECTURE.md#extending-it-and-what-mainnet-needs).
 
 ## Who sees what
 

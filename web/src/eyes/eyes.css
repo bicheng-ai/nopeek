@@ -8,8 +8,8 @@
   --fixed: 150px;
   --u: calc(var(--d) / 2); /* one unit of the 3D scene: the radius of the ring */
   display: grid;
-  grid-template: auto auto 1fr auto / minmax(0, 1fr) var(--col);
-  gap: 0 40px;
+  grid-template: auto auto 1fr auto / auto minmax(0, 1fr);
+  gap: 0 32px;
   padding: clamp(32px, 5svh, 64px) var(--m) 40px;
 }
 .eyes h2,
@@ -296,9 +296,6 @@
   }
 }
 @media (max-width: 900px) {
-  .eyes {
-    --col: 300px;
-  }
   .who button {
     padding: 0 10px;
   }

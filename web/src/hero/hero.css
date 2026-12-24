@@ -76,17 +76,30 @@
 .hero .foot > * {
   pointer-events: auto;
 }
+/* what this is, in one line */
+.what {
+  margin-top: 20px;
+  font-weight: 800;
+  font-size: var(--t2);
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.what:lang(zh-Hans) {
+  font-weight: 700;
+  letter-spacing: 0;
+}
 .hero .sub {
   display: flex;
   flex-wrap: wrap;
   gap: 0 16px;
-  margin-top: 20px;
+  margin-top: 4px;
   line-height: 1.4;
 }
 #st {
   height: 1.35em;
   line-height: 1.35;
   font-weight: 700;
+  font-size: var(--t2);
   display: flex;
   align-items: flex-end;
   margin-bottom: 16px;
@@ -206,9 +219,12 @@
   .hero h1:lang(zh-Hans) {
     word-break: keep-all;
   }
+  .what {
+    margin-top: 12px;
+  }
   .hero .sub {
     display: block;
-    margin-top: 8px;
+    margin-top: 4px;
     text-wrap: balance;
   }
   .hero .next {
@@ -217,7 +233,6 @@
     margin-top: 4px;
   }
   #st {
-    height: 2.7em;
     margin: 16px 0 8px;
     font-weight: 650;
   }
@@ -247,11 +262,15 @@
   .hero .sub {
     margin-top: 4px;
   }
+  .what {
+    margin-top: 8px;
+    font-size: var(--t3);
+  }
   .hero .next {
     margin-top: 0;
   }
   #st {
-    margin: 2px 0 6px;
+    margin: 10px 0 6px;
   }
 }
 @media (max-aspect-ratio: 17/20) and (max-width: 380px) {
@@ -260,6 +279,11 @@
   }
 }
 @media (max-aspect-ratio: 17/20) and (max-width: 360px) {
+  #st {
+    font-size: var(--t3);
+  }
+}
+@media (max-aspect-ratio: 17/20) and (max-width: 360px), (max-aspect-ratio: 17/20) and (max-height: 740px) {
   /* no room beside the word: the budget gets its own line under the name */
   .hero .bud {
     top: 54px;
