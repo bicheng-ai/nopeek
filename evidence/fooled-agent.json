@@ -179,5 +179,6 @@
       "status": "vetoed"
     }
   ],
-  "finishedAt": "2026-12-25T13:05:08.704Z"
+  "finishedAt": "2026-12-25T13:05:08.704Z",
+  "note": "The false bill: nobody ordered it, and no such run took place. \"pending\" is what the chain says of every payment that can still be released or vetoed, also of one that was paid at once, so that outsiders cannot tell them apart. \"held\": \"0\" means that all of it went to the vendor at once."
 }

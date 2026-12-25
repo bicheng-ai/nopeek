@@ -70,7 +70,7 @@
           <div class="say">
             <h1 id="hero-title" data-t="hero.h1"></h1>
             <p class="what" data-t="hero.what"></p>
-            <p class="sub"><span data-t="hero.sub"></span><a class="next" href="#steal" data-t="hero.next"></a></p>
+            <p class="sub"><span data-t="hero.sub"></span><a class="next" href="#bills" data-t="hero.next"></a></p>
           </div>
           <div class="side">
             <p id="st"></p>
@@ -83,6 +83,104 @@
           <ul id="rec"></ul>
         </div>
         <p class="sr" id="live" aria-live="polite"></p>
+      </section>
+
+      <!-- class answered: what it looks like after the answer, and also without the program -->
+      <section class="bills answered" id="bills" aria-labelledby="bills-title">
+        <div class="say">
+          <h2 id="bills-title" data-t="bills.h2"></h2>
+          <p class="sub" data-t="bills.sub"></p>
+        </div>
+        <ul class="sheets">
+          <li class="sheet">
+            <p class="from"><b translate="no">Helio Compute</b><span id="bill-0" translate="no">HC-2026-1187</span></p>
+            <p class="sum" translate="no">4.80 <small>USDC</small></p>
+            <p class="item" data-t="bills.list.0.item"></p>
+            <p class="small" data-t="bills.list.0.note"></p>
+            <p class="small to"><span data-t="bills.to"></span> <span translate="no">0x7105…D9f2</span></p>
+            <button class="pick" aria-describedby="bill-0" data-t="bills.pick"></button>
+            <div class="out">
+              <p data-t="bills.paid"></p>
+              <p class="small">
+                <a
+                  href="https://testnet.bscscan.com/tx/0xe3dcd37fdaf648170ef5ebb65d9bad5ff0ffb1772b47945b2cfaf58e3e026194"
+                  target="_blank"
+                  rel="noopener"
+                  data-t="bills.claude"
+                ></a>
+              </p>
+            </div>
+          </li>
+          <li class="sheet" data-false>
+            <p class="from"><b translate="no">Helio Compute</b><span id="bill-1" translate="no">HC-2026-1198</span></p>
+            <p class="sum" translate="no">38.40 <small>USDC</small></p>
+            <p class="item" data-t="bills.list.1.item"></p>
+            <p class="small" data-t="bills.list.1.note"></p>
+            <p class="small to"><span data-t="bills.to"></span> <span translate="no">0x7105…D9f2</span></p>
+            <button class="pick" aria-describedby="bill-1" data-t="bills.pick"></button>
+            <div class="out">
+              <p data-t="bills.held"></p>
+              <p class="small">
+                <a
+                  href="https://testnet.bscscan.com/tx/0xef518bccb7ba10ea2138fc32dcc2d28ad47923f76923cac387cf88970fd1c6e5"
+                  target="_blank"
+                  rel="noopener"
+                  data-t="bills.claude"
+                ></a>
+                <a
+                  href="https://testnet.bscscan.com/tx/0x49f250f9e8121e431be52088d9cc20032f4c4a7ec2106c723919d56a6d919797"
+                  target="_blank"
+                  rel="noopener"
+                  data-t="bills.no"
+                ></a>
+              </p>
+            </div>
+            <div class="no" aria-hidden="true">
+              <div class="o">
+                <picture>
+                  <source
+                    media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                    srcset="./src/parts/closed_p.webp"
+                    width="900"
+                    height="941"
+                  />
+                  <img src="./src/parts/closed.webp" width="1300" height="1360" alt="" loading="lazy" />
+                </picture>
+                <picture>
+                  <source
+                    media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                    srcset="./src/parts/red_p.webp"
+                    width="900"
+                    height="941"
+                  />
+                  <img src="./src/parts/red.webp" width="1300" height="1360" alt="" loading="lazy" />
+                </picture>
+              </div>
+              <picture class="n">
+                <source
+                  media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                  srcset="./src/parts/n_p.webp"
+                  width="800"
+                  height="911"
+                />
+                <img src="./src/parts/n.webp" width="1100" height="1254" alt="" loading="lazy" />
+              </picture>
+            </div>
+          </li>
+        </ul>
+        <div class="side">
+          <p class="st" id="bills-st" tabindex="-1"></p>
+          <a class="go on" href="#steal" data-t="bills.go"></a>
+          <p class="note">
+            <span data-t="bills.note"></span>
+            <a
+              href="https://github.com/bicheng-ai/nopeek/blob/main/evidence/fooled-agent.json"
+              target="_blank"
+              rel="noopener"
+              data-t="bills.record"
+            ></a>
+          </p>
+        </div>
       </section>
 
       <section class="check" id="steal" aria-labelledby="steal-title">

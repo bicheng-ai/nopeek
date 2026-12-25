@@ -10,10 +10,16 @@ test('the Chinese font has every Chinese character of the text', () => {
     (read('../src/i18n.ts') + read('../index.html') + read('../owner.html')).match(/[\u3000-\uffef]/g),
   );
   assert.ok(used.size > 100);
-  for (const [, range] of ranges) {
+  // The wide face (the last) is for headings: the small print of the two bills is not in it.
+  const headings = new Set(
+    (read('../src/i18n.ts') + read('../index.html') + read('../owner.html'))
+      .replace(/^  bills: \{\n(.*?\n)(.*?)^  \},$/gms, '$1')
+      .match(/[\u3000-\uffef]/g),
+  );
+  for (const [i, [, range]] of ranges.entries()) {
     const has = new Set(range.split(/,\s*/).map((u) => String.fromCodePoint(parseInt(u.trim().slice(2), 16))));
     assert.deepEqual(
-      [...used].filter((c) => !has.has(c)),
+      [...(i === 2 ? headings : used)].filter((c) => !has.has(c)),
       [],
       'run: npm run fonts',
     );

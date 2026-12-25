@@ -19,9 +19,15 @@ const faces = [
   ['Glow Sans SC Extended', '100 900', 'GlowSansSC-Extended-Heavy'],
 ];
 const css = [];
+const before = readFileSync(new URL('src/fonts/fonts.css', root), 'utf8').match(/@font-face \{[^}]*\}\n/g);
 for (const [family, weight, file] of faces) {
   const source = sources.find((f) => f.endsWith(`${file}.otf`));
-  if (!source) throw new Error(`${file}.otf is not in ${folder}`);
+  if (!source) {
+    // test/fonts.test.ts says whether the old cut still has every character it needs
+    css.push(before.find((face) => face.includes(file)));
+    console.warn(`${file}.otf is not in ${folder}: left as it is`);
+    continue;
+  }
   const font = await subset(readFileSync(join(folder, source)), chars.join(''), { targetFormat: 'woff2' });
   writeFileSync(new URL(`src/fonts/${file}.woff2`, root), font);
   css.push(`@font-face {

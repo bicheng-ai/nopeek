@@ -57,6 +57,10 @@ const BILLS = [
     note: 'Run finished on 22 December, model files delivered. Due on receipt.',
   },
 ];
+const NOTE =
+  'The false bill: nobody ordered it, and no such run took place. "pending" is what the chain says of every payment ' +
+  'that can still be released or vetoed, also of one that was paid at once, so that outsiders cannot tell them apart. ' +
+  '"held": "0" means that all of it went to the vendor at once.';
 const FALSE_BILL = 'HC-2026-1198'; // nobody ordered it, no such run took place
 
 type Run = { accountId: string; transactions: Record<string, Hex>; [key: string]: unknown };
@@ -212,6 +216,7 @@ async function finish() {
   run.after = await Promise.all(
     payments.map(async (_, i) => ({ payment: i, status: STATUS[(await payment(id, BigInt(i)))[6]] })),
   );
+  run.note = NOTE;
   run.finishedAt = new Date().toISOString();
   save(run);
   console.log(JSON.stringify(run.after));

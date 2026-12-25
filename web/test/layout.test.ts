@@ -16,6 +16,7 @@ test('a window up to 567 wide, such as a laptop zoomed to 300%, is upright howev
   for (const file of [
     'index.html',
     'src/base.css',
+    'src/bills/bills.css',
     'src/check/check.css',
     'src/eyes/eyes.css',
     'src/hero/hero.css',
