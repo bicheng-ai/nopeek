@@ -44,3 +44,7 @@ export const V = { W: 0, H: 0, s: 1, ox: 0, oy: 0, nx: 0, ny: 0, a: 0, b: 0, k: 
 export const rest = () => (V.phone ? 1.55 : 1.7); // where a refused roll lies
 export const HOLD = 1.02; // where the visible end sits while held
 export const FAR = 6.2;
+
+/** iPhones and iPads showed the 3D picture as a black screen (in Facebook's browser), so they get the drawn one. */
+export const isIOS = (userAgent: string, touchPoints: number) =>
+  /iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1);

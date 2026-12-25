@@ -137,7 +137,7 @@ npm test
 npm run build
 ```
 
-这会再跑 126 项测试，并把网站输出到 `web/dist`。
+这会再跑 127 项测试，并把网站输出到 `web/dist`。
 
 另外跑过的命令：
 

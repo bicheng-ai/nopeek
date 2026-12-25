@@ -137,7 +137,7 @@ npm test
 npm run build
 ```
 
-That runs 126 more tests and writes the site to `web/dist`.
+That runs 127 more tests and writes the site to `web/dist`.
 
 Other commands we ran:
 

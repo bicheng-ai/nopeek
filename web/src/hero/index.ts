@@ -4,7 +4,7 @@ import { flatSvg } from './flat.ts';
 import './hero.css';
 import { createRenderer } from './render.ts';
 import { POSES, S, calmGate, onWords, outGate, pose, queued, show, slam, step, type Pose } from './story.ts';
-import { D, NH, NW, PITCH, RH, RO, ROUT, V } from './view.ts';
+import { D, NH, NW, PITCH, RH, RO, ROUT, V, isIOS } from './view.ts';
 
 export function startHero() {
   const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
@@ -17,9 +17,10 @@ export function startHero() {
   const go = $('#go');
   const canvas = $<HTMLCanvasElement>('#gl');
   const viewButtons = document.querySelectorAll<HTMLElement>('[data-view]');
-  const gl = query.has('nogl')
-    ? null
-    : canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
+  const gl =
+    query.has('nogl') || isIOS(navigator.userAgent, navigator.maxTouchPoints)
+      ? null
+      : canvas.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' });
   let noGL = !gl;
   let draw: Awaited<ReturnType<typeof createRenderer>> | undefined; // set once the graphics card is ready
   const still = () => calm || noGL;
@@ -175,6 +176,7 @@ export function startHero() {
   let ups = 0;
   let shownState = '';
   let onScreen = true;
+  let looked = -Infinity;
   const eye = { x: 0, y: 0, tx: 0, ty: 0 };
 
   function kick() {
@@ -212,6 +214,23 @@ export function startHero() {
       words();
     }
   }
+  /** Nothing in the scene is pure black: a black corner means that the graphics card drew nothing. */
+  function black() {
+    const p = new Uint8Array(4);
+    gl!.readPixels(0, 0, 1, 1, gl!.RGBA, gl!.UNSIGNED_BYTE, p);
+    return !(p[0] || p[1] || p[2]);
+  }
+  /** From here on the drawn version, as where there is no WebGL. */
+  function drawnVersion() {
+    noGL = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    document.body.classList.add('nogl');
+    $('#pause').hidden = true;
+    pose(S.view === 'out' ? 'outside' : S.no ? 'vetoed' : 'held');
+    layout();
+    kick();
+  }
   function tick(now: number) {
     raf = 0;
     const d = Math.min(0.1, (now - last) / 1000);
@@ -237,6 +256,10 @@ export function startHero() {
     eye.x += (eye.tx - eye.x) * Math.min(1, d * 6);
     eye.y += (eye.ty - eye.y) * Math.min(1, d * 6);
     draw!(eye, V.still ? 72 : quality < 0.99 ? 24 : 36);
+    if (now - looked > 1000) {
+      looked = now;
+      if (black()) return drawnVersion();
+    }
     if (S.play || Math.abs(eye.tx - eye.x) + Math.abs(eye.ty - eye.y) > 0.004) kick();
   }
 
@@ -279,17 +302,7 @@ export function startHero() {
     eye.ty = (e.clientY / V.H - 0.5) * 0.12;
     kick();
   });
-  // The browser took the graphics card away: from here on the drawn version, as where there is no WebGL.
-  canvas.addEventListener('webglcontextlost', () => {
-    noGL = true;
-    cancelAnimationFrame(raf);
-    raf = 0;
-    document.body.classList.add('nogl');
-    $('#pause').hidden = true;
-    pose(S.view === 'out' ? 'outside' : S.no ? 'vetoed' : 'held');
-    layout();
-    kick();
-  });
+  canvas.addEventListener('webglcontextlost', drawnVersion); // the browser took the graphics card away
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && S.play) kick();
   });

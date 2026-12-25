@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { S, show, step, type Line } from '../src/hero/story.ts';
+import { isIOS } from '../src/hero/view.ts';
 import { startLang, onLang, t } from '../src/i18n.ts';
 import record from '../src/record.json' with { type: 'json' };
 
@@ -93,4 +94,14 @@ test('both languages have the same words filled in', () => {
   assert.deepEqual(shape(t()), shape(zh));
   assert.equal(calls, 2); // at once, and after the change
   assert.equal(location.href, 'http://localhost/?state=held&lang=en');
+});
+
+test('iPhones and iPads get the drawn version, everything else the 3D picture', () => {
+  const facebook =
+    'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/22G86 [FBAN/FBIOS;FBAV/530.0]';
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.6 Safari/605.1.15';
+  assert.equal(isIOS(facebook, 5), true);
+  assert.equal(isIOS(mac, 5), true); // an iPad calls itself a Mac
+  assert.equal(isIOS(mac, 0), false);
+  assert.equal(isIOS('Mozilla/5.0 (Linux; Android 15; Pixel 9) Chrome/140.0 Mobile Safari/537.36', 5), false);
 });
