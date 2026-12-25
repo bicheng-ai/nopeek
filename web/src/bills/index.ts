@@ -19,7 +19,8 @@ export function startBills() {
       found = !!pick.closest('[data-false]');
       section.classList.add('answered');
       words();
-      st.focus(); // the button is gone: the answer is read out, and Tab goes on from there
+      st.focus({ preventScroll: true }); // the button is gone: the answer is read out, and Tab goes on from there
+      section.querySelector('[data-false]')!.scrollIntoView({ block: 'nearest' }); // where the no lands
     };
   section.classList.remove('answered');
   onLang(words);
