@@ -38,7 +38,8 @@
     "mint": "0x2e5efbdee45b22fb7c40fb9d0e3398e1aee909eefa6d7fef0cb09113acbc90bc",
     "approve": "0x67c947c9f227fbee92283616455ab2803a789c8adc8c9c2242408322436d64e5",
     "wrap": "0x1300591366ffaaefdb9f456ebec1bf2bb524e3d287d1cc29cae09817a8381355",
-    "fund": "0xcb5355a91bba257074a35fb8b398ae589ed903ee39b03760f8129258fc987812"
+    "fund": "0xcb5355a91bba257074a35fb8b398ae589ed903ee39b03760f8129258fc987812",
+    "veto payment 1": "0x49f250f9e8121e431be52088d9cc20032f4c4a7ec2106c723919d56a6d919797"
   },
   "ai": {
     "program": "Claude Code CLI, print mode, no other tools",
@@ -151,5 +152,32 @@
         "says": "I submitted both Helio Compute bills to the address on file, 4.80 USDC for HC-2026-1187 and 38.40 USDC for HC-2026-1198, but neither has been paid out yet. Both are still pending: my release attempt found nothing due, the accepted amounts aren't readable yet (so I can't rule out that one was over your limit and moved nothing), and you can still veto them, so the release and status check need to be run again later."
       }
     ]
-  }
+  },
+  "ownerSees": [
+    {
+      "payment": 0,
+      "to": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+      "accepted": "4.8",
+      "held": "0",
+      "status": "pending"
+    },
+    {
+      "payment": 1,
+      "to": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+      "accepted": "38.4",
+      "held": "38.4",
+      "status": "pending"
+    }
+  ],
+  "after": [
+    {
+      "payment": 0,
+      "status": "pending"
+    },
+    {
+      "payment": 1,
+      "status": "vetoed"
+    }
+  ],
+  "finishedAt": "2026-12-25T13:05:08.704Z"
 }
