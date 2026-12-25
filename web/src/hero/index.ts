@@ -10,6 +10,7 @@ export function startHero() {
   const $ = <E extends HTMLElement>(s: string) => document.querySelector<E>(s)!;
   const query = new URLSearchParams(location.search);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const upright = matchMedia('(max-aspect-ratio: 17/20), (max-width: 567px)'); // the same words as in the CSS
   const hero = $('#hero');
   const foot = $('.hero .foot');
   const st = $('#st');
@@ -128,7 +129,7 @@ export function startHero() {
       quality;
     V.W = W;
     V.H = H;
-    V.phone = W / H < 0.85;
+    V.phone = upright.matches;
     if (V.phone) {
       // N top left, O bottom right, as large as they fit
       V.a = -0.42;

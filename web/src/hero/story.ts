@@ -1,4 +1,5 @@
-// What happens at the gate: a replay of five recorded testnet payments, sped up. No drawing and no page access here.
+// What happens at the gate: five recorded testnet payments, sped up, some in another order. If nobody says no, 30.33
+// leaves, which it did not in the record. No drawing and no page access here.
 import { AMT, FAR, HOLD, LEFT, LEN, RH, ROUT, V, ZB, rad, rest, type Vec3 } from './view.ts';
 
 /** The sentence on screen. p: passes, a: arrives, h: held, r: released, v: vetoed. The number is the payment. */

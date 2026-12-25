@@ -101,6 +101,18 @@ test('a part of the SDK that did not load: the button reloads the page, because 
   assert.equal(flow.now.needsReload, false);
 });
 
+test('the page was updated and its files are gone: the button reloads; a node that is down is only asked again', async () => {
+  const gone = setup({ load: () => Promise.reject(new Error('Failed to fetch dynamically imported module')) });
+  await gone.flow.press();
+  assert.deepEqual([gone.flow.now.phase, gone.flow.now.needsReload], ['readFailed', true]);
+  await gone.flow.press();
+  assert.equal(gone.reloads(), 1);
+  const down = setup({ read: () => Promise.reject(new Error('down')) });
+  await down.flow.press();
+  await down.flow.press();
+  assert.deepEqual([down.flow.now.phase, down.flow.now.needsReload, down.reloads()], ['readFailed', false, 0]);
+});
+
 test('offline: nothing is asked, and it says offline', async () => {
   let asked = 0;
   const { flow, cut } = setup({ attempt: async () => (asked++, answer('refused')) });

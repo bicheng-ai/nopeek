@@ -212,11 +212,12 @@
     );
   }
 }
-@media (max-aspect-ratio: 17/20) {
+@media (max-aspect-ratio: 17/20), (max-width: 567px) {
   .check {
     --s: 25.6vw;
     --ox: calc(100vw - 2 * var(--m) - 4px - var(--s) * 0.98);
-    --oy: calc(var(--s) * 2.72);
+    --low: max(0px, (375px - 100vw) * 1.3); /* on a narrow phone the facts need more lines above the ring */
+    --oy: calc(var(--s) * 2.72 + var(--low));
     min-height: 100svh;
     padding: 40px var(--m) 24px;
     display: flex;
@@ -228,7 +229,7 @@
     position: relative;
     inset: auto;
     flex: none;
-    height: calc(var(--s) * 3.84);
+    height: calc(var(--s) * 3.84 + var(--low));
   }
   .stage .o {
     width: calc(var(--s) * 2.53);

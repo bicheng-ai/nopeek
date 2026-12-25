@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Only this page's own files, the public node and Zama's testnet relayer. The SDK needs data: and WebAssembly. -->
+    <!-- Only this page's own files, the public node, the public bundler, and what Zama's SDK asks: its testnet relayer,
+         its public key files and its registry on Sepolia. The SDK needs data: and WebAssembly. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' data: https://bsc-testnet-dataseed.bnbchain.org https://relayer.testnet.zama.org; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' data: https://bsc-testnet-dataseed.bnbchain.org https://relayer.testnet.zama.org https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com https://ethereum-sepolia-rpc.publicnode.com https://public.pimlico.io; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>NoPeek: a private wallet for AI agents</title>
@@ -69,7 +70,7 @@
           <div class="say">
             <h1 id="hero-title" data-t="hero.h1"></h1>
             <p class="what" data-t="hero.what"></p>
-            <p class="sub"><span data-t="hero.sub"></span><a class="next" href="#eyes" data-t="hero.next"></a></p>
+            <p class="sub"><span data-t="hero.sub"></span><a class="next" href="#steal" data-t="hero.next"></a></p>
           </div>
           <div class="side">
             <p id="st"></p>
@@ -84,6 +85,65 @@
         <p class="sr" id="live" aria-live="polite"></p>
       </section>
 
+      <section class="check" id="steal" aria-labelledby="steal-title">
+        <div class="stage" id="steal-stage" aria-hidden="true">
+          <div class="code">
+            <p id="took">40</p>
+            <p class="sealed">•••••</p>
+          </div>
+          <div class="o">
+            <picture>
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/closed_p.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./src/parts/closed.webp" width="1300" height="1360" alt="" loading="lazy" />
+            </picture>
+            <picture class="white">
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/white_p.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./src/parts/white.webp" width="1300" height="1360" alt="" loading="lazy" />
+            </picture>
+            <picture class="red">
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/red_p.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./src/parts/red.webp" width="1300" height="1360" alt="" loading="lazy" />
+            </picture>
+          </div>
+          <picture class="n">
+            <source
+              media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+              srcset="./src/parts/n_p.webp"
+              width="800"
+              height="911"
+            />
+            <img src="./src/parts/n.webp" width="1100" height="1254" alt="" loading="lazy" />
+          </picture>
+        </div>
+        <div class="say">
+          <h2 id="steal-title" data-t="steal.h2"></h2>
+          <p class="sub" data-t="steal.sub"></p>
+        </div>
+        <ul class="facts" id="steal-facts"></ul>
+        <div class="side">
+          <p class="st" id="steal-st"></p>
+          <select class="menu" id="loot" data-label="steal.pick"></select>
+          <button class="go on" id="steal-go"></button>
+          <p class="note" id="steal-note"></p>
+          <p class="sr" id="steal-live" aria-live="polite"></p>
+        </div>
+      </section>
+
       <section class="eyes" id="eyes" aria-labelledby="eyes-title">
         <h2 id="eyes-title" data-t="eyes.h2"></h2>
         <div class="look">
@@ -93,7 +153,12 @@
             <button data-role="auditor" data-t="eyes.role.auditor"></button>
             <button data-role="owner" data-t="eyes.role.owner"></button>
           </div>
-          <p class="told" id="told" aria-live="polite"></p>
+          <!-- only without the program, which puts its own words here -->
+          <p class="told" id="told" aria-live="polite">
+            <a href="https://github.com/bicheng-ai/nopeek/blob/main/evidence/bsc-testnet.json"
+              >See the record on GitHub</a
+            >
+          </p>
         </div>
         <div class="slab">
           <ol class="board" id="board"></ol>
@@ -118,24 +183,49 @@
           </div>
           <div class="o">
             <picture>
-              <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/closed_p.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/closed_p.webp"
+                width="900"
+                height="941"
+              />
               <img src="./src/parts/closed.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
             <picture class="open">
-              <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/open_p.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/open_p.webp"
+                width="900"
+                height="941"
+              />
               <img src="./src/parts/open.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
             <picture class="white">
-              <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/white_p.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/white_p.webp"
+                width="900"
+                height="941"
+              />
               <img src="./src/parts/white.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
             <picture class="red">
-              <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/red_p.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/red_p.webp"
+                width="900"
+                height="941"
+              />
               <img src="./src/parts/red.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
           </div>
           <picture class="n">
-            <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/n_p.webp" width="800" height="911" />
+            <source
+              media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+              srcset="./src/parts/n_p.webp"
+              width="800"
+              height="911"
+            />
             <img src="./src/parts/n.webp" width="1100" height="1254" alt="" loading="lazy" />
           </picture>
         </div>
@@ -157,7 +247,12 @@
         <div class="medals">
           <div class="medal">
             <picture>
-              <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/public_p.webp" width="1000" height="1045" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./src/parts/public_p.webp"
+                width="1000"
+                height="1045"
+              />
               <img src="./src/parts/public.webp" width="1500" height="1570" alt="" loading="lazy" />
             </picture>
             <svg id="engraved" viewBox="-1 -1 2 2" aria-hidden="true" translate="no"></svg>
@@ -166,7 +261,12 @@
           <div class="secret">
             <div class="medal">
               <picture>
-                <source media="(max-aspect-ratio: 17/20)" srcset="./src/parts/closed_p.webp" width="900" height="941" />
+                <source
+                  media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                  srcset="./src/parts/closed_p.webp"
+                  width="900"
+                  height="941"
+                />
                 <img src="./src/parts/closed.webp" width="1300" height="1360" alt="" loading="lazy" />
               </picture>
             </div>
@@ -179,10 +279,15 @@
         </div>
         <div class="side">
           <h3 class="sr" data-t="rest.not"></h3>
-          <ul id="limits"></ul>
+          <ul id="limits">
+            <li data-t="rest.lim.0"></li>
+            <li data-t="rest.lim.1"></li>
+            <li data-t="rest.lim.2"></li>
+          </ul>
           <a class="go on" id="contract" href="%contract%" target="_blank" rel="noopener" data-t="rest.go"></a>
           <p class="note">
             <a href="https://github.com/bicheng-ai/nopeek" target="_blank" rel="noopener" data-t="rest.source"></a>
+            <a href="./owner.html" data-t="rest.own"></a>
           </p>
         </div>
       </section>

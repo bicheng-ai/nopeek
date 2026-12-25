@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Test keys in the website files
+
+The built website contains a recovery phrase (`test test …`) and two private keys. They are public test values that ship inside Zama's packages `@fhevm/sdk` and `@fhevm/host-contracts-cleartext`. NoPeek does not use them.
+
 ## AgentPurse
 
 Two lines in `pay` (`contracts/AgentBudget.sol`) that split an amount into "paid now" and "held" match code in [AgentPurse](https://github.com/moneymind-agent/agentpurse), which is under the MIT license:

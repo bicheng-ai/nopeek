@@ -1,0 +1,8 @@
+{
+  "chainId": 97,
+  "explorer": "https://testnet.bscscan.com",
+  "guestDesk": "0x88855C157a0ddA26c5325c02bE94222aA035D3ed",
+  "agentBudget": "0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF",
+  "accountId": "1",
+  "decimals": 6
+}

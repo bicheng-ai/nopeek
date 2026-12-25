@@ -16,7 +16,7 @@ deployments
 tmp
 
 # files
-*.env
+*.env*
 *.log
 .DS_Store
 .pnp.*
@@ -24,4 +24,11 @@ coverage.json
 pnpm-lock.yaml
 yarn.lock
 
-.env
+# records of the AI approver: they hold bills and purchases in clear
+evidence/ai-run*.json
+evidence/ai-sent/
+evidence/*.partial.json
+
+
+# your own bills and purchases, in clear
+/private*

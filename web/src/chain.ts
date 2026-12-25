@@ -9,13 +9,13 @@ import { bscTestnet as viemBscTestnet } from 'viem/chains';
 import record from './record.json' with { type: 'json' };
 
 const RPC = 'https://bsc-testnet-dataseed.bnbchain.org'; // public node
-const BUDGET = record.agentBudget as Address;
-const transport = http(RPC);
-const publicClient = createPublicClient({ chain: viemBscTestnet, transport });
-const fheChain = { ...bscTestnet, network: RPC } as const satisfies FheChain;
+export const BUDGET = record.agentBudget as Address;
+export const transport = http(RPC);
+export const publicClient = createPublicClient({ chain: viemBscTestnet, transport });
+export const fheChain = { ...bscTestnet, network: RPC } as const satisfies FheChain;
 
 // The getter of AgentBudget.payments: struct Payment in order, handles as bytes32, HoldStatus as uint8.
-const abi = parseAbi([
+export const budgetAbi = parseAbi([
   'function payments(uint256 id, uint256 index) view returns (address vendor, uint64 timestamp, bytes32 amount, bytes32 memo, bytes32 held, uint64 releaseAt, uint8 status)',
 ]);
 // AgentBudget.HoldStatus. `released` does not mean money moved: a refused payment is released too, with an encrypted 0.
@@ -25,18 +25,30 @@ const STATUS = ['paid', 'pending', 'released', 'vetoed'] as const;
 export async function readPayment(index: number) {
   const [vendor, timestamp, amountHandle, memo, heldHandle, releaseAt, status] = await publicClient.readContract({
     address: BUDGET,
-    abi,
+    abi: budgetAbi,
     functionName: 'payments',
     args: [BigInt(record.accountId), BigInt(index)],
   });
   // A real payment always has both. Zeros would later "decrypt" to 0 and look like a leak.
   if (!BigInt(vendor) || !BigInt(amountHandle)) throw new Error('The node answered with an empty payment');
+  // Neither ever changes on chain, so a node that says something else about a payment of the record is lying.
+  const known = record.payments[index];
+  if (known && (vendor !== record.vendor || hexToString(memo, { size: 32 }) !== known.memo))
+    throw new Error('The node answered with another payment');
+  const state = STATUS[status];
+  const paidAt = new Date(Number(timestamp) * 1000);
+  const release = new Date(Number(releaseAt) * 1000);
+  // The page cannot draw these, and would stay on "Reading" for good.
+  if (!state || isNaN(+paidAt) || isNaN(+release)) throw new Error('The node answered with an impossible payment');
+  // A closed payment never changes its status again, and all of the record's are closed.
+  if (known && state !== (known.outcome === 'vetoed' ? 'vetoed' : 'released'))
+    throw new Error('The node answered with another status');
   return {
-    status: STATUS[status]!,
+    status: state,
     vendor,
     memo: hexToString(memo, { size: 32 }),
-    paidAt: new Date(Number(timestamp) * 1000),
-    releaseAt: new Date(Number(releaseAt) * 1000),
+    paidAt,
+    releaseAt: release,
     // All the public chain holds instead of an amount: the 32-byte name of a ciphertext.
     amountHandle,
     heldHandle,
@@ -75,8 +87,11 @@ export async function tryDecrypt(encryptedValue: Hex, timeoutMs = 60_000): Promi
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const clear = await Promise.race([
-      sdk.decryption.decryptValues([{ encryptedValue, contractAddress: BUDGET }]),
-      // The SDK itself waits up to an hour for the relayer, and has no limit on its start-up.
+      // Without the signal the SDK goes on asking the relayer for up to an hour.
+      sdk.decryption.decryptValues([{ encryptedValue, contractAddress: BUDGET }], {
+        signal: AbortSignal.timeout(timeoutMs),
+      }),
+      // The SDK has no limit on its start-up.
       new Promise<never>((_, reject) => {
         timer = setTimeout(() => reject(new Error(`No answer within ${timeoutMs / 1000} s`)), timeoutMs);
       }),

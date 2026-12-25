@@ -16,6 +16,7 @@
     "holdAbove": "10000000",
     "holdSeconds": 90
   },
+  "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
   "auditor": {
     "payments": [1, 2],
     "tx": "0xe35c88804cd953e2cd81169af7473b5299b348a906f193748bfcf2ce764f34ba",

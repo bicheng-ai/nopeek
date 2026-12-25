@@ -6,7 +6,8 @@ import subset from 'subset-font';
 
 const root = new URL('../', import.meta.url);
 const text =
-  ['src/i18n.ts', 'index.html'].map((f) => readFileSync(new URL(f, root), 'utf8')).join('') + '年月日时分秒上午下'; // dates and times come from the browser
+  ['src/i18n.ts', 'index.html', 'owner.html'].map((f) => readFileSync(new URL(f, root), 'utf8')).join('') +
+  '年月日时分秒上午下'; // dates and times come from the browser
 const chars = [...new Set(text)].filter((c) => c >= '\u3000' && c <= '\uffef').sort();
 const range = chars.map((c) => `U+${c.codePointAt(0).toString(16)}`).join(', ');
 

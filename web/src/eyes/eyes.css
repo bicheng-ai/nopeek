@@ -280,7 +280,7 @@
     padding: 0 20px;
   }
 }
-@media (min-aspect-ratio: 17/20) and (max-height: 720px) {
+@media (min-aspect-ratio: 17/20) and (min-width: 567.02px) and (max-height: 720px) {
   .eyes {
     --fixed: 168px;
     padding-bottom: 24px;
@@ -300,7 +300,7 @@
     padding: 0 10px;
   }
 }
-@media (min-aspect-ratio: 17/20) and (max-width: 760px) {
+@media (min-aspect-ratio: 17/20) and (min-width: 567.02px) and (max-width: 760px) {
   .slab b ~ span {
     padding-inline: 4px;
   }
@@ -317,7 +317,7 @@
     font-size: var(--t4);
   }
 }
-@media (max-aspect-ratio: 17/20) {
+@media (max-aspect-ratio: 17/20), (max-width: 567px) {
   .eyes {
     --d: 24.4vw;
     display: block;
@@ -406,7 +406,7 @@
     margin-top: 40px;
   }
 }
-@media (max-aspect-ratio: 17/20) and (max-width: 360px) {
+@media (max-width: 360px) {
   .who button,
   .slab b ~ span {
     font-size: 14px;

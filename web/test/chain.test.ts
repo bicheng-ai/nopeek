@@ -1,7 +1,7 @@
 // Read-only against BSC testnet: no wallet, no key from any file, no transaction.
 import assert from 'node:assert/strict';
 import { afterEach, mock, test } from 'node:test';
-import { toFunctionSelector } from 'viem';
+import { encodeAbiParameters, parseAbiParameters, toFunctionSelector, toHex, type Address } from 'viem';
 import { readPayment, tryDecrypt } from '../src/chain.ts';
 import record from '../src/record.json' with { type: 'json' };
 
@@ -37,6 +37,37 @@ test('a payment that does not exist, or a node that is down, is an error and not
 test('a node that answers with nothing but zeros is an error and not a payment', async () => {
   breakNetwork(async () => Response.json({ jsonrpc: '2.0', id: 1, result: `0x${'0'.repeat(64 * 7)}` }));
   await assert.rejects(readPayment(3), /empty/);
+});
+
+test('a node that answers with an unknown status, an impossible date, another memo or another vendor is an error and not a payment', async () => {
+  const word = toHex(1n, { size: 32 });
+  let memo = toHex(record.payments[3]!.memo, { size: 32 });
+  let vendor: Address = '0x71051344efC0F461a9177eC0E8fd9d7041daD9f2';
+  let result: string;
+  breakNetwork(async () => Response.json({ jsonrpc: '2.0', id: 1, result }));
+  const answer = (paidAt: bigint, releaseAt: bigint, status: number) => {
+    result = encodeAbiParameters(parseAbiParameters('address, uint64, bytes32, bytes32, bytes32, uint64, uint8'), [
+      vendor,
+      paidAt,
+      word,
+      memo,
+      word,
+      releaseAt,
+      status,
+    ]);
+    return readPayment(3);
+  };
+  assert.equal((await answer(1766427491n, 1766427581n, 3)).status, 'vetoed');
+  await assert.rejects(answer(1766427491n, 1766427581n, 2), /another status/);
+  await assert.rejects(answer(1766427491n, 1766427581n, 4), /impossible/);
+  await assert.rejects(answer(2n ** 63n, 1766427581n, 3), /impossible/);
+  await assert.rejects(answer(1766427491n, 2n ** 63n, 3), /impossible/);
+  const real = memo;
+  memo = toHex('OPENED: 30.33, see evil.io', { size: 32 });
+  await assert.rejects(answer(1766427491n, 1766427581n, 2), /another payment/);
+  memo = real;
+  vendor = '0x2222222222222222222222222222222222222222';
+  await assert.rejects(answer(1766427491n, 1766427581n, 2), /another payment/);
 });
 
 test('a stranger with a fresh key is refused because the access list does not have that account', async () => {

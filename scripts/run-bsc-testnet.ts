@@ -1,9 +1,9 @@
 // Full run on BSC testnet, every step a real transaction: owner setup -> the agent program pays a batch of bills ->
 // owner vetoes one -> release -> everyone decrypts what they may (and fails on the rest) -> next period -> reclaim
-// -> gas and plaintext checks. Writes evidence/bsc-testnet.json (public addresses, hashes and numbers only).
+// -> a stolen key splits an amount and guesses the cap -> gas and plaintext checks. Writes evidence/bsc-testnet.json (public addresses, hashes and numbers only).
 // Run from the repository root: node scripts/run-bsc-testnet.ts     Each run opens a new account. Keys come from .env only.
 import assert from 'node:assert/strict';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
@@ -33,10 +33,12 @@ import {
   runAgent,
   send,
   waitUntil,
-  type Bill,
+  withoutRpc,
   type Call,
   type Party,
 } from './agent-pay.ts';
+import { BillList } from './ai-approver.ts';
+import { readJson } from './pay-guard.ts';
 
 const TOKEN: Address = '0xbD875FBC6048461f703691793049Da082CeF9e78'; // official cUSDCMock
 const USDC: Address = '0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC'; // official USDCMock: anyone can mint
@@ -59,6 +61,11 @@ const HOLD_THRESHOLD = 10_000_000n;
 const HOLD = 90; // seconds
 const RECLAIM = 50_000_041n;
 const VETO = 3n; // the held payment the owner vetoes (position in bills.json = payment index in a new account)
+const SPLIT = [4_000_011n, 4_500_013n, 3_000_017n]; // one amount above the threshold in three pieces: the last is held
+const WINDOW = 600; // seconds: the threshold counts for all payments of one window together
+const REFUSAL_LIMIT = 2n;
+const TOO_MUCH = 51_000_019n; // over the per-payment cap
+const SMALL = 500_023n; // fits every limit
 const BILLS2 = [40_000_029n, 2_000_031n, 22_000_037n]; // paid one period later
 const [RELEASED, VETOED] = [2, 3]; // AgentBudget.HoldStatus
 
@@ -76,15 +83,30 @@ const evidence: Record<string, unknown> = {
   ok: false,
   contracts: { agentBudget: BUDGET, cUSDCMock: TOKEN, USDCMock: USDC, zamaAcl: fheChain.aclContractAddress },
   wallets: WALLETS,
-  settings: { MINT, WRAP, FUND, PER_TX_CAP, PERIOD_CAP, PERIOD, HOLD_THRESHOLD, HOLD, RECLAIM, decimals: 6 },
+  settings: {
+    MINT,
+    WRAP,
+    FUND,
+    PER_TX_CAP,
+    PERIOD_CAP,
+    PERIOD,
+    HOLD_THRESHOLD,
+    HOLD,
+    RECLAIM,
+    WINDOW,
+    REFUSAL_LIMIT,
+    decimals: 6,
+  },
   transactions: txs,
   checks,
   refusals,
 };
-const save = () => writeFileSync(FILE, JSON.stringify(evidence, big, 2));
+const PARTIAL = FILE.replace('.json', '.partial.json'); // a run that fails must not replace the last good record
+const save = () => writeFileSync(PARTIAL, JSON.stringify(evidence, big, 2));
 // For the evidence file, not the stack: it holds local paths, and a viem message goes on with the RPC URL after
 // its first line.
-const brief = (e: unknown) => (e instanceof Error ? `${e.name}: ${e.message.split('\n')[0]!}` : String(e));
+// Goes into the public evidence file, so without the RPC address as well.
+const brief = (e: unknown) => withoutRpc(e instanceof Error ? `${e.name}: ${e.message.split('\n')[0]!}` : String(e));
 
 async function record(step: string, by: string, receipt: TransactionReceipt) {
   const { timestamp } = await publicClient.getBlock({ blockNumber: receipt.blockNumber });
@@ -211,7 +233,7 @@ async function main() {
     owner,
     budget('openAccount', [agent.address, auditor.address]),
   );
-  const id = eventArgs(opened, 'AccountOpened').id as bigint;
+  const id = eventArgs(opened, 'AccountOpened', { owner: owner.address })!.id as bigint;
   evidence.accountId = id;
   await step('setVendor(vendor, true)', owner, budget('setVendor', [id, vendor.address, true]));
   const ownerTokens = await tokenBalance(owner);
@@ -239,7 +261,7 @@ async function main() {
   await step(
     `setHoldPolicy (encrypted threshold, ${HOLD} s hold)`,
     owner,
-    budget('setHoldPolicy', [id, ...(await encrypt(owner, BUDGET, HOLD_THRESHOLD)), HOLD]),
+    budget('setHoldPolicy', [id, ...(await encrypt(owner, BUDGET, HOLD_THRESHOLD)), HOLD, 0]),
   );
 
   const handles = async () => {
@@ -272,7 +294,8 @@ async function main() {
   );
 
   // ── b + c. the agent program runs the bill list on its own; meanwhile the owner vetoes payment VETO
-  const bills = JSON.parse(readFileSync(join(import.meta.dirname, 'bills.json'), 'utf8')) as Bill[];
+  // The contract and account named in the file are those of an earlier run: here the bills go to the account opened above.
+  const { bills } = BillList.parse(readJson(join(import.meta.dirname, 'bills.json')));
   const expected = model(
     bills.map((b) => BigInt(b.amount)),
     FUND,
@@ -498,7 +521,64 @@ async function main() {
     await tokenBalance(owner),
     ownerTokens! - FUND + RECLAIM,
   );
-  evidence.budgetLeftInAccount = left;
+
+  // ── f2. a stolen agent key: splitting a large amount does not get it past the owner, and guessing above the cap locks it out
+  await roomInPeriod(200); // WINDOW is a multiple of PERIOD: no window starts in between either
+  await step(
+    `owner: setHoldPolicy, now for the sum of ${String(WINDOW)} s (encrypted threshold)`,
+    owner,
+    budget('setHoldPolicy', [id, ...(await encrypt(owner, BUDGET, HOLD_THRESHOLD)), HOLD, WINDOW]),
+  );
+  const extra: { memo: string; tx: Hex }[] = [];
+  const pay = async (amount: bigint, memo: string) => {
+    const { index, receipt } = await payBill(agent, id, { vendor: vendor.address, amount: String(amount), memo });
+    const { tx } = await record(`agent key pays ${memo} (encrypted amount)`, 'agent', receipt);
+    extra.push({ memo, tx });
+    return payment(id, index);
+  };
+  const steal = (amount: bigint, name: string) => pay(amount, `stolen-${name}`);
+  const pieces = [];
+  for (const [i, amount] of SPLIT.entries()) pieces.push(await steal(amount, `piece-${String(i + 1)}`));
+  const setRefusals = async (name: string) =>
+    step(name, owner, budget('setRefusalLimit', [id, ...(await encrypt(owner, BUDGET, REFUSAL_LIMIT))]));
+  await setRefusals('owner: setRefusalLimit (encrypted number)');
+  const guesses = [
+    await steal(TOO_MUCH, 'guess-1'),
+    await steal(TOO_MUCH, 'guess-2'),
+    await steal(SMALL, 'locked-out'),
+  ];
+  const stolen = [...pieces, ...guesses].map((p) => p[1] / BigInt(PERIOD));
+  check('the stolen payments were made within one period', new Set(stolen).size, 1);
+  const [unheld] = (await read('holdWindow', [id])) as [Hex, number, bigint];
+  const [refusedCount, refusalLimit] = (await read('refusals', [id])) as [Hex, Hex];
+  const ownerSees3 = await decrypt(owner, BUDGET, [
+    ...pieces.map((p) => p[4]),
+    ...guesses.map((p) => p[2]),
+    unheld,
+    refusedCount,
+    refusalLimit,
+  ]);
+  for (const [i, amount] of SPLIT.entries())
+    check(`owner decrypts: held part of piece ${String(i + 1)} of 3`, ownerSees3[i], i === 2 ? amount : 0n);
+  check('owner decrypts: accepted of guess 1, over the cap', ownerSees3[3], 0n);
+  check('owner decrypts: accepted of guess 2, over the cap', ownerSees3[4], 0n);
+  check('owner decrypts: accepted of a small payment after two refusals (locked out)', ownerSees3[5], 0n);
+  check('owner decrypts: what went out without waiting in this window', ownerSees3[6], SPLIT[0]! + SPLIT[1]!);
+  check('owner decrypts: refused payments', ownerSees3[7], REFUSAL_LIMIT + 1n);
+  check('owner decrypts: refusal limit', ownerSees3[8], REFUSAL_LIMIT);
+  await refused('what went out without waiting', agent, unheld);
+  await refused('number of refused payments', agent, refusedCount);
+  await refused('refusal limit', agent, refusalLimit);
+  await refused('held part of piece 3', agent, pieces[2]![4]);
+  const piece3 = ((await read('paymentCount', [id])) as bigint) - 4n; // three guesses came after it
+  await step('owner vetoes piece 3', owner, budget('veto', [id, piece3]));
+  await setRefusals('owner: setRefusalLimit again (unlocks the agent)');
+  const unlocked = await pay(SMALL, 'unlocked');
+  const kept = left - SPLIT[0]! - SPLIT[1]! - SMALL;
+  const [after, atEnd] = await decrypt(owner, BUDGET, [unlocked[2], (await handles()).balance]);
+  check('owner decrypts: accepted of the same small payment after the unlock', after, SMALL);
+  check('owner decrypts: balance after the veto of piece 3 and the unlocked payment', atEnd, kept);
+  evidence.budgetLeftInAccount = kept;
 
   // ── g + h. gas side channel, and no amount in clear in any transaction
   const secrets = {
@@ -507,6 +587,9 @@ async function main() {
     PERIOD_CAP,
     HOLD_THRESHOLD,
     RECLAIM,
+    TOO_MUCH,
+    SMALL,
+    ...Object.fromEntries(SPLIT.map((amount, i) => [`piece-${String(i + 1)}`, amount])),
     ...Object.fromEntries(payments.map((p) => [String(p.memo), BigInt(p.requested as string | bigint)])),
   };
   const hits: Record<string, unknown>[] = [];
@@ -531,6 +614,11 @@ async function main() {
     pays
       .filter((p, i) => i > 0 && p.kind === kind)
       .map((p) => ({ payment: p.index, gasUsed: p.gasUsed, execGas: txs.find((t) => t.tx === p.tx)!.execGas }));
+  const gasOfExtra = (...memos: string[]) =>
+    memos.map((memo) => {
+      const { gasUsed, execGas } = txs.find((t) => t.tx === extra.find((e) => e.memo === memo)!.tx)!;
+      return { memo, gasUsed, execGas };
+    });
   const releaseGas = (r: TransactionReceipt) => ({
     gasUsed: r.gasUsed,
     execGas: txs.find((t) => t.tx === r.transactionHash)!.execGas,
@@ -547,6 +635,9 @@ async function main() {
     },
     release: { small: releaseGas(small), large: releaseGas(large) },
     releaseMany8: releaseGas(run.releases[0]!.receipt),
+    // With a hold window: compare within a group only, the refusal limit was set between the two.
+    window: gasOfExtra('stolen-piece-2', 'stolen-piece-3'), // paid at once, held
+    refusalLimit: gasOfExtra('stolen-guess-1', 'stolen-guess-2', 'stolen-locked-out'), // over the cap twice, locked out
   };
   evidence.plaintextSearch = {
     how: 'each encrypted amount as 32-byte and as 8-byte hex, looked for in the input data and in every log topic and log data of every transaction above',
@@ -561,6 +652,7 @@ async function main() {
   evidence.ok = true;
   evidence.finishedAt = new Date().toISOString();
   save();
+  renameSync(PARTIAL, FILE);
   console.log(
     `OK: ${String(checks.length)} checks, ${String(refusals.length)} refused decrypts, ${String(txs.length)} transactions -> ${FILE}`,
   );
@@ -572,6 +664,5 @@ try {
 } catch (e) {
   evidence.error = brief(e);
   save();
-  console.error(e);
-  process.exit(1);
+  throw e; // agent-pay.ts prints it without the RPC address and ends with exit code 1
 }

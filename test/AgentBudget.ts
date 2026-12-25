@@ -2,7 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 
 import { network } from 'hardhat';
-import { encodeAbiParameters, parseAbi, parseEventLogs, stringToHex, toFunctionSelector, zeroAddress } from 'viem';
+import {
+  encodeAbiParameters,
+  encodeFunctionData,
+  parseAbi,
+  parseEventLogs,
+  stringToHex,
+  toFunctionSelector,
+  zeroAddress,
+} from 'viem';
 
 type Addr = `0x${string}`;
 const MEMO = stringToHex('invoice-42', { size: 32 });
@@ -39,7 +47,14 @@ void describe('AgentBudget (local FHE mock)', async function () {
   };
 
   // Account 1: owner -> agent, auditor; `vendor` is allow-listed.
-  async function deploy(tokenName: 'MockCUSDC' | 'MockCUSDCTransientOnly' | 'MockCUSDCFreezable' = 'MockCUSDC') {
+  type TokenName =
+    | 'MockCUSDC'
+    | 'MockCUSDCTransientOnly'
+    | 'MockCUSDCFreezable'
+    | 'MockCUSDCShort'
+    | 'MockCUSDCReentrant'
+    | 'MockCUSDCLying';
+  async function deploy(tokenName: TokenName = 'MockCUSDC') {
     const usdc = await viem.deployContract('MockUSDC');
     const cusdc = await viem.getContractAt('MockCUSDC', (await viem.deployContract(tokenName, [usdc.address])).address);
     const budget = await viem.deployContract('AgentBudget', [cusdc.address]);
@@ -102,9 +117,15 @@ void describe('AgentBudget (local FHE mock)', async function () {
       return budget.write.setPeriodCap([1n, e.externalEuint64, e.inputProof, seconds], { account: from.account });
     };
 
-    const setHold = async (value: bigint, seconds = HOUR, from: Wallet = owner) => {
+    const setRefusals = async (value: bigint, from: Wallet = owner) => {
       const e = await enc(budget.address, from.account.address, value);
-      return budget.write.setHoldPolicy([1n, e.externalEuint64, e.inputProof, seconds], { account: from.account });
+      return budget.write.setRefusalLimit([1n, e.externalEuint64, e.inputProof], { account: from.account });
+    };
+    const setHold = async (value: bigint, seconds = HOUR, from: Wallet = owner, window = 0) => {
+      const e = await enc(budget.address, from.account.address, value);
+      return budget.write.setHoldPolicy([1n, e.externalEuint64, e.inputProof, seconds, window], {
+        account: from.account,
+      });
     };
 
     const policy = async (id = 1n) => {
@@ -170,6 +191,7 @@ void describe('AgentBudget (local FHE mock)', async function () {
       setCap,
       setPeriodCap,
       setHold,
+      setRefusals,
       policy,
       payment,
       moved,
@@ -336,6 +358,24 @@ void describe('AgentBudget (local FHE mock)', async function () {
     assert.deepEqual(await f.totals(), { balance: 0n, spent: 2n ** 64n - 1n });
   });
 
+  // Once at the maximum the real figure is unknown: taking a veto off it would give a smaller, believable number.
+  void it('spent total that has reached the uint64 maximum stays there after a veto; the money still comes back', async function () {
+    const f = await deploy();
+    const half = 2n ** 63n;
+    await f.fund(half);
+    await f.pay(half);
+    const e = await f.enc(f.cusdc.address, vendor.account.address, half);
+    await f.cusdc.write.confidentialTransfer([owner.account.address, e.externalEuint64, e.inputProof], {
+      account: vendor.account,
+    });
+    await f.send(owner, half);
+    await f.setHold(0n);
+    await f.pay(half); // held
+    assert.deepEqual(await f.totals(), { balance: 0n, spent: 2n ** 64n - 1n });
+    await f.budget.write.veto([1n, 1n], { account: owner.account });
+    assert.deepEqual(await f.totals(), { balance: half, spent: 2n ** 64n - 1n });
+  });
+
   void it('a payment above the balance moves 0 and is recorded as 0', async function () {
     const f = await deploy();
     await f.fund(100n);
@@ -408,6 +448,105 @@ void describe('AgentBudget (local FHE mock)', async function () {
     assert.equal(lo, 500n);
     assert.ok(free > 0);
     assert.equal(await f.tokenBalance(vendor), paid); // only the probes at or under the cap cost money
+  });
+
+  void it('refusal limit: after that many refused payments everything moves 0 until the owner sets the limit again', async function () {
+    const f = await deploy();
+    await f.fund(10_000n);
+    await f.setCap(500n);
+    await f.setRefusals(2n);
+    await f.pay(501n);
+    await f.pay(100n); // one refusal is not enough
+    assert.equal(await f.tokenBalance(vendor), 100n);
+    await f.pay(502n);
+    await f.pay(100n); // fits every limit, but the account is locked
+    assert.equal(await f.tokenBalance(vendor), 100n);
+    assert.deepEqual(await f.totals(), { balance: 9_900n, spent: 100n });
+
+    const [count, limit] = await f.budget.read.refusals([1n]);
+    assert.deepEqual([await f.dec(count, owner), await f.dec(limit, owner)], [3n, 2n]);
+    // Not even the agent: it would stop one try before the lock.
+    for (const who of [agent, auditor, vendor, stranger])
+      for (const handle of [count, limit]) await assert.rejects(f.dec(handle, who));
+
+    const hash = await f.setRefusals(2n);
+    assert.deepEqual(
+      (await f.events(hash)).map((e) => [e.eventName, e.args]),
+      [['RefusalLimitSet', { id: 1n }]],
+    );
+    await f.pay(100n);
+    assert.equal(await f.tokenBalance(vendor), 200n);
+  });
+
+  void it('refusal limit: off by default, a huge number turns it off again, 0 locks at once; only the owner sets it', async function () {
+    const f = await deploy();
+    await f.fund(1_000n);
+    await f.setCap(500n);
+    assert.deepEqual(await f.budget.read.refusals([1n]), [ZERO_HANDLE, ZERO_HANDLE]);
+    await f.setRefusals(1n);
+    await f.pay(501n);
+    await f.setRefusals(2n ** 64n - 1n);
+    await f.pay(501n);
+    await f.pay(100n);
+    assert.equal(await f.tokenBalance(vendor), 100n);
+    await f.setRefusals(0n);
+    await f.pay(100n);
+    assert.equal(await f.tokenBalance(vendor), 100n);
+    for (const who of [agent, stranger]) await assert.rejects(f.setRefusals(9n, who), /NotOwner/);
+  });
+
+  void it('refusal limit: a new agent is locked out too, and a payment that was held before still goes out', async function () {
+    const f = await deploy();
+    await f.fund(10_000n);
+    await f.setCap(1_000n);
+    await f.setHold(500n);
+    await f.setRefusals(1n);
+    await f.pay(800n); // held
+    await f.pay(1_001n); // refused: locked from here on
+    await f.budget.write.setAgent([1n, stranger.account.address], { account: owner.account });
+    await f.pay(10n, { from: stranger });
+    assert.equal(await f.tokenBalance(vendor), 0n);
+    await networkHelpers.time.increase(HOUR);
+    await f.budget.write.release([1n, 0n], { account: stranger.account });
+    assert.equal(await f.tokenBalance(vendor), 800n);
+  });
+
+  void it('refusal limit: guessing downwards from far above the cap ends in a locked account, far from the answer', async function () {
+    const f = await deploy();
+    await f.fund(100_000n);
+    await f.setCap(500n);
+    await f.setRefusals(3n);
+    let [lo, hi, n] = [0n, 100_000n, 0n];
+    while (lo < hi && n < 12n) {
+      const mid = (lo + hi + 1n) / 2n;
+      await f.pay(mid);
+      if ((await f.paymentAmount(n++, agent)) === 0n) hi = mid - 1n;
+      else lo = mid;
+    }
+    assert.equal(lo, 0n); // every guess came back 0, also those under the cap: the search ends at the wrong end
+    assert.equal(await f.tokenBalance(vendor), 0n);
+  });
+
+  // The limit does not keep the cap a secret from an agent that climbs from below and really pays. It ends the climb.
+  void it('known limit: climbing from below gets close to the cap before the lock; afterwards nothing moves', async function () {
+    const f = await deploy();
+    await f.fund(100_000n);
+    await f.setCap(500n);
+    await f.setRefusals(2n);
+    let [lo, hi, n, refused] = [0n, 0n, 0n, 0];
+    while (refused < 2) {
+      const next = hi === 0n ? (lo === 0n ? 1n : lo * 2n) : (lo + hi) / 2n;
+      await f.pay(next);
+      if ((await f.paymentAmount(n++, agent)) === 0n) [hi, refused] = [next, refused + 1];
+      else lo = next;
+    }
+    const paid = await f.tokenBalance(vendor);
+    console.log(
+      `climb: cap 500 is in [${String(lo)}, ${String(hi)}) after ${String(n)} payments, ${String(paid)} paid`,
+    );
+    assert.ok(lo <= 500n && 500n < hi);
+    await f.pay(1n);
+    assert.equal(await f.tokenBalance(vendor), paid);
   });
 
   void it('the agent cannot pass a handle it has no access to (the cap) as the payment amount', async function () {
@@ -542,7 +681,7 @@ void describe('AgentBudget (local FHE mock)', async function () {
     await f.budget.write.setAgent([1n, agent2.account.address], { account: owner.account });
     await assert.rejects(f.paymentAmount(0n, agent2), DENIED);
     assert.equal((await f.totals(agent2)).spent, 321n);
-    // The replaced agent still reads the totals it already knew, until the next fund, pay or reclaim.
+    // The replaced agent still reads the numbers it already knew, each until the contract rewrites it.
     assert.equal((await f.totals(agent)).balance, 679n);
   });
 
@@ -888,7 +1027,7 @@ void describe('AgentBudget (local FHE mock)', async function () {
     await assert.rejects(f.budget.write.veto([1n, 1n], { account: owner.account }), /NotPending/); // too late to veto
     await f.budget.write.release([1n, 0n], s); // nothing was held on the small one: releasing it moves 0
     assert.equal(await f.tokenBalance(vendor), 900n);
-    assert.deepEqual(await f.totals(), { balance: 9_100n, spent: 900n }); // a release does not touch the totals
+    assert.deepEqual(await f.totals(), { balance: 9_100n, spent: 900n }); // fully paid: the totals keep their values
     await assert.rejects(f.budget.write.release([1n, 2n], s)); // no such payment
   });
 
@@ -1043,43 +1182,164 @@ void describe('AgentBudget (local FHE mock)', async function () {
     await assert.rejects(f.dec((await f.payment(1n)).held, auditor), DENIED);
   });
 
-  void it('hold: a small (paid at once), a large (held) and a refused payment look the same on chain, and so do their releases', async function () {
-    const f = await deploy();
-    await f.fund(0x2000n);
-    await f.setHold(0x0200n);
-    await f.pay(1n); // warm-up: the first receipt initialises the vendor's token balance
-    const pays = [
-      ['small', await f.pay(0x0111n)],
-      ['large', await f.pay(0x0311n)],
-      ['over balance', await f.pay(0x7f11n)],
-      ['small again', await f.pay(0x0111n)],
-    ] as const;
-    await networkHelpers.time.increase(HOUR);
-    const s = { account: stranger.account };
-    const releases = [
-      ['release small', await f.budget.write.release([1n, 1n], s)],
-      ['release large', await f.budget.write.release([1n, 2n], s)],
-      ['release refused', await f.budget.write.release([1n, 3n], s)],
-    ] as const;
-    const ours = [f.budget.address, f.cusdc.address];
-    for (const group of [pays, releases]) {
-      const rows: { hcu: string; shape: string }[] = [];
-      for (const [name, hash] of group) {
-        const receipt = await pc.getTransactionReceipt({ hash });
-        assert.equal(receipt.status, 'success');
-        const h = await fhevm.computeTransactionHCU(hash);
-        const hcu = `${String(h.globalHCU)}/${String(h.maxHCUDepth)}`;
-        const shape = receipt.logs
-          .filter((l) => ours.includes(l.address))
-          .map((l) => `${l.topics[0]?.slice(0, 10) ?? ''}/${String(l.topics.length)}/${String(l.data.length)}`)
-          .join(',');
-        console.log(`hold side channel ${name}: HCU ${hcu}, gas ${String(receipt.gasUsed)}`);
-        rows.push({ hcu, shape });
+  for (const window of [0, DAY])
+    void it(`hold: a small (paid at once), a large (held), a refused and a locked-out payment look the same on chain, and so do their releases (window ${String(window)})`, async function () {
+      const f = await deploy();
+      await f.fund(0x2000n);
+      await nextPeriod();
+      await f.setHold(0x0300n, HOUR, owner, window);
+      await f.setRefusals(1n);
+      await f.pay(1n); // warm-up: the first receipt initialises the vendor's token balance
+      const pays = [
+        ['small', await f.pay(0x0111n)],
+        ['large', await f.pay(0x0311n)],
+        ['small again', await f.pay(0x0111n)],
+        ['over balance', await f.pay(0x7f11n)],
+        ['locked out', await f.pay(0x0111n)],
+      ] as const;
+      await networkHelpers.time.increase(HOUR);
+      const s = { account: stranger.account };
+      const releases = [
+        ['release small', await f.budget.write.release([1n, 1n], s)],
+        ['release large', await f.budget.write.release([1n, 2n], s)],
+        ['release refused', await f.budget.write.release([1n, 4n], s)],
+      ] as const;
+      const ours = [f.budget.address, f.cusdc.address];
+      for (const group of [pays, releases]) {
+        const rows: { hcu: string; shape: string }[] = [];
+        for (const [name, hash] of group) {
+          const receipt = await pc.getTransactionReceipt({ hash });
+          assert.equal(receipt.status, 'success');
+          const h = await fhevm.computeTransactionHCU(hash);
+          const hcu = `${String(h.globalHCU)}/${String(h.maxHCUDepth)}`;
+          const shape = receipt.logs
+            .filter((l) => ours.includes(l.address))
+            .map((l) => `${l.topics[0]?.slice(0, 10) ?? ''}/${String(l.topics.length)}/${String(l.data.length)}`)
+            .join(',');
+          console.log(`hold side channel ${name}: HCU ${hcu}, gas ${String(receipt.gasUsed)}`);
+          rows.push({ hcu, shape });
+        }
+        for (const r of rows) assert.deepEqual(r, rows[0]);
       }
-      for (const r of rows) assert.deepEqual(r, rows[0]);
-    }
-    assert.equal(await f.tokenBalance(vendor), 1n + 0x0111n + 0x0311n + 0x0111n); // control: the three cases differed
-    for (const i of [1n, 2n, 3n, 4n]) assert.equal((await f.payment(i)).releaseAt > 0n, true);
+      assert.equal(await f.tokenBalance(vendor), 1n + 0x0111n + 0x0311n + 0x0111n); // control: the three cases differed
+      for (const i of [1n, 2n, 3n, 4n, 5n]) assert.equal((await f.payment(i)).releaseAt > 0n, true);
+    });
+
+  void it('hold window: a large amount split into small payments is held from the point where the sum passes the threshold', async function () {
+    const f = await deploy();
+    await f.fund(10_000n);
+    await nextPeriod();
+    await f.setHold(500n, HOUR, owner, DAY);
+    for (const amount of [300n, 150n, 100n, 50n, 1n]) await f.pay(amount);
+    const held = async (i: bigint) => f.dec((await f.payment(i)).held, owner);
+    // 300 and 150 fit, 100 would make 550, 50 makes exactly 500, and then nothing is left for the day.
+    assert.deepEqual(
+      [await held(0n), await held(1n), await held(2n), await held(3n), await held(4n)],
+      [0n, 0n, 100n, 0n, 1n],
+    );
+    assert.equal(await f.tokenBalance(vendor), 500n);
+
+    await nextPeriod();
+    await f.pay(500n);
+    assert.equal(await f.tokenBalance(vendor), 1_000n);
+    await f.pay(1n);
+    assert.equal(await held(6n), 1n);
+  });
+
+  void it('hold window: what is refused, held or vetoed uses nothing of the allowance; a new policy starts the count again', async function () {
+    const f = await deploy();
+    await f.fund(10_000n);
+    await f.setCap(1_000n);
+    await nextPeriod();
+    await f.setHold(500n, HOUR, owner, DAY);
+    await f.pay(1_001n); // refused
+    await f.pay(900n); // held
+    await f.budget.write.veto([1n, 1n], { account: owner.account });
+    await f.pay(500n);
+    assert.equal(await f.tokenBalance(vendor), 500n);
+    await f.setHold(200n, HOUR, owner, DAY);
+    await f.pay(200n);
+    await f.pay(1n);
+    assert.equal(await f.tokenBalance(vendor), 700n);
+  });
+
+  void it('hold window: only the owner reads how much went out without waiting', async function () {
+    const f = await deploy();
+    await f.fund(1_000n);
+    assert.deepEqual(await f.budget.read.holdWindow([1n]), [ZERO_HANDLE, 0, 0n]);
+    await nextPeriod();
+    await f.setHold(500n, HOUR, owner, DAY);
+    await f.pay(300n);
+    const [passed, window, index] = await f.budget.read.holdWindow([1n]);
+    assert.equal(window, DAY);
+    assert.equal(index, (await pc.getBlock()).timestamp / BigInt(DAY));
+    assert.equal(await f.dec(passed, owner), 300n);
+    for (const who of [agent, auditor, vendor, stranger]) await assert.rejects(f.dec(passed, who));
+    // A new policy: the old number is still there, but it belongs to no window.
+    await f.setHold(200n, HOUR, owner, DAY);
+    assert.equal((await f.budget.read.holdWindow([1n]))[2], 2n ** 64n - 1n);
+  });
+
+  void it('known limit: around the start of a window twice the threshold can go out without waiting', async function () {
+    const f = await deploy();
+    await f.fund(10_000n);
+    await nextPeriod();
+    await f.setHold(500n, HOUR, owner, DAY);
+    const now = await networkHelpers.time.latest();
+    const next = (Math.floor(now / DAY) + 1) * DAY;
+    // The payments themselves, at the last second of one day and the first of the next.
+    await networkHelpers.time.setNextBlockTimestamp(next - 1);
+    await f.pay(500n);
+    await networkHelpers.time.setNextBlockTimestamp(next);
+    await f.pay(500n);
+    assert.equal(await f.tokenBalance(vendor), 1_000n);
+    await f.pay(1n);
+    assert.equal(await f.tokenBalance(vendor), 1_000n);
+  });
+
+  void it('known limit: all vendors share the allowance of a window, so one can work out what another was paid at once', async function () {
+    const f = await deploy();
+    await f.fund(10_000n);
+    await f.budget.write.setVendor([1n, stranger.account.address, true], { account: owner.account });
+    await nextPeriod();
+    await f.setHold(500n, HOUR, owner, DAY);
+    await f.pay(300n, { to: stranger });
+    await f.pay(201n);
+    assert.equal(await f.tokenBalance(vendor), 0n);
+    await f.pay(200n);
+    assert.equal(await f.tokenBalance(vendor), 200n); // 200 of 500 were left: the other one got 300
+  });
+
+  // Why the threshold has to be a secret, and not just a rule.
+  void it('measure: a thief who can read the threshold never sets it off; one who has to guess sets it off on the first day', async function () {
+    const DAILY = 500n;
+    const steal = async (guess: (payment: number) => bigint, days: number, perDay: number) => {
+      const f = await deploy();
+      await f.fund(100_000n);
+      await nextPeriod();
+      await f.setHold(DAILY, HOUR, owner, DAY);
+      let n = 0;
+      for (let day = 0; day < days; day++) {
+        for (let i = 0; i < perDay; i++) {
+          await f.pay(guess(n));
+          const held = await f.dec((await f.payment(BigInt(n))).held, owner);
+          n++;
+          if (held > 0n) return { stolen: await f.tokenBalance(vendor), alarm: n, day: day + 1 };
+        }
+        await nextPeriod();
+      }
+      return { stolen: await f.tokenBalance(vendor), alarm: 0, day: days };
+    };
+    // Same key, same limits. The first thief reads 500 on a chain where rules are public and takes 250 twice a day.
+    const reads = await steal(() => DAILY / 2n, 5, 2);
+    // The second one doubles its amount each time: the fastest way up without a hint.
+    const guesses = await steal((i) => 2n ** BigInt(i), 5, 20);
+    console.log(
+      `thief who reads the threshold: ${String(reads.stolen)} in ${String(reads.day)} days, nothing held; ` +
+        `thief who guesses: ${String(guesses.stolen)}, held at payment ${String(guesses.alarm)} on day ${String(guesses.day)}`,
+    );
+    assert.deepEqual(reads, { stolen: 2_500n, alarm: 0, day: 5 });
+    assert.deepEqual(guesses, { stolen: 255n, alarm: 9, day: 1 });
   });
 
   void it('releaseMany: the agent program releases every due payment in one transaction, up to the batch limit', async function () {
@@ -1101,7 +1361,17 @@ void describe('AgentBudget (local FHE mock)', async function () {
     assert.equal(await f.tokenBalance(vendor), total);
     for (const i of all) assert.equal((await f.payment(i)).status, i < BigInt(max) ? RELEASED : PENDING);
     const h = await fhevm.computeTransactionHCU(tx);
-    const gas = (await pc.getTransactionReceipt({ hash: tx })).gasUsed;
+    const receipt = await pc.getTransactionReceipt({ hash: tx });
+    const gas = receipt.gasUsed;
+    // The agent is granted the balance and spent total after the batch only, not the steps in between.
+    const { ACLAddress } = await fhevm.getCoprocessorConfig(f.budget.address);
+    const toAgent = receipt.logs.filter(
+      (l) =>
+        l.address.toLowerCase() === ACLAddress.toLowerCase() &&
+        l.topics[2]?.endsWith(agent.account.address.slice(2).toLowerCase()),
+    );
+    const now = await f.handles();
+    assert.deepEqual(toAgent.map((l) => l.data.slice(0, 66)).sort(), [now.balance, now.spent].sort());
     console.log(
       `HCU releaseMany(${String(max)}): total ${String(h.globalHCU)}, depth ${String(h.maxHCUDepth)}, gas ${String(gas)}`,
     );
@@ -1199,10 +1469,10 @@ void describe('AgentBudget (local FHE mock)', async function () {
     assert.equal(await f.tokenBalance(vendor), 1_800n);
   });
 
-  // Known limit (docs/PRIVACY.md): a release does not check what the token really moved. With a token whose issuer
-  // can freeze part of our pool, the payment is marked Released although nothing arrived, and nobody can get that
-  // money out again. pay and reclaim do use the returned amount (control at the end).
-  void it('known limit: with a freezable token a release that moves 0 still marks the payment Released and the money is stuck', async function () {
+  // A release books what the token really moved. With a token whose issuer can freeze part of our pool, nothing may
+  // arrive: the payment is still marked Released (the contract cannot see the encrypted outcome), but the money goes
+  // back to the budget instead of belonging to no account.
+  void it('a release that a freezable token refuses gives the money back to the budget', async function () {
     const f = await deploy('MockCUSDCFreezable');
     const token = await viem.getContractAt('MockCUSDCFreezable', f.cusdc.address);
     await f.fund(1_000n);
@@ -1213,20 +1483,211 @@ void describe('AgentBudget (local FHE mock)', async function () {
     await f.budget.write.release([1n, 0n], { account: vendor.account });
     assert.equal((await f.payment(0n)).status, RELEASED);
     assert.equal(await f.tokenBalance(vendor), 0n);
+    assert.equal(await f.paymentAmount(0n), 800n); // known limit: the record does not say that nothing arrived
+    assert.deepEqual(await f.totals(), { balance: 1_000n, spent: 0n }); // all 800 came back, exactly once
     const o = { account: owner.account };
     await assert.rejects(f.budget.write.veto([1n, 0n], o), /NotPending/);
     await assert.rejects(f.budget.write.release([1n, 0n], o), /NotPending/);
+    assert.deepEqual(await f.totals(), { balance: 1_000n, spent: 0n });
     await token.write.freeze([f.budget.address, 0n]); // unfrozen again
-    await f.reclaim(1_000n); // over the balance: moves 0
-    await f.reclaim(200n);
-    assert.equal(await f.tokenBalance(owner), 200n);
-    assert.deepEqual(await f.totals(), { balance: 0n, spent: 800n }); // the 800 belongs to no account now
+    await f.reclaim(1_000n);
+    assert.equal(await f.tokenBalance(owner), 1_000n); // real tokens, not just a number in our books
+    assert.deepEqual(await f.totals(), { balance: 0n, spent: 0n });
     // Control: a payment made under the same freeze books what really moved, which is nothing.
     await f.fund(300n);
-    await token.write.freeze([f.budget.address, 1_100n]);
+    await token.write.freeze([f.budget.address, 300n]);
     await f.pay(250n);
     assert.equal(await f.paymentAmount(1n), 0n);
-    assert.deepEqual(await f.totals(), { balance: 300n, spent: 800n });
+    assert.deepEqual(await f.totals(), { balance: 300n, spent: 0n });
+  });
+
+  void it('a release that the token moves only in part gives the rest back, also in a batch; the pool covers every account', async function () {
+    const f = await deploy('MockCUSDCShort');
+    const token = await viem.getContractAt('MockCUSDCShort', f.cusdc.address);
+    const o = { account: owner.account };
+    await f.budget.write.openAccount([agent.account.address, auditor.account.address], o); // shares the pool
+    await f.fund(5_000n);
+    await f.fund(1_000n, 2n);
+    await nextPeriod();
+    await f.setPeriodCap(4_000n);
+    await f.setHold(500n);
+    for (const value of [800n, 100n, 900n, 600n]) await f.pay(value); // the second one is paid at once
+    assert.deepEqual(await f.totals(), { balance: 2_600n, spent: 2_400n });
+    await token.write.setCeiling([250n]);
+    await networkHelpers.time.increase(HOUR);
+    await f.budget.write.release([1n, 0n], { account: stranger.account });
+    assert.equal(await f.tokenBalance(vendor), 350n); // 100 at once + 250 of the 800
+    assert.deepEqual(await f.totals(), { balance: 3_150n, spent: 1_850n });
+    await f.budget.write.releaseMany([1n, [1n, 2n, 3n]], { account: agent.account });
+    assert.equal(await f.tokenBalance(vendor), 850n); // + 0 + 250 + 250
+    assert.deepEqual(await f.totals(), { balance: 4_150n, spent: 850n }); // spent = what the vendor really has
+    assert.deepEqual(await f.totals(agent), { balance: 4_150n, spent: 850n });
+    assert.equal(await f.dec((await f.policy()).periodSpent, owner), 2_400n); // like a veto: not given back
+    await token.write.setCeiling([2n ** 64n - 1n]);
+    await f.reclaim(4_150n);
+    await f.reclaim(1_000n, owner, 2n); // the other account is still whole
+    assert.equal(await f.tokenBalance(owner), 5_150n);
+  });
+
+  // Known limit: when the token refuses a release, the balance goes up by the held part, so the agent learns that
+  // this payment was held and how much it was, as with a veto, but here anyone can trigger it. With such a token the
+  // agent already knows on which side of the threshold a payment is from its own payment record, before any release.
+  void it('known limit: a refused release shows the current agent the held amount; the auditor needs a snapshot on each side; the vendor and strangers learn nothing', async function () {
+    const f = await deploy('MockCUSDCFreezable');
+    const token = await viem.getContractAt('MockCUSDCFreezable', f.cusdc.address);
+    await f.fund(2_000n);
+    await f.setHold(500n);
+    await token.write.freeze([f.budget.address, 2_000n]);
+    await f.pay(300n);
+    await f.pay(800n);
+    assert.equal(await f.paymentAmount(0n, agent), 0n); // under the threshold: sent at once, refused by the token
+    assert.equal(await f.paymentAmount(1n, agent), 800n); // over it: held, so the token was not asked yet
+    await f.budget.write.setAgent([1n, agent2.account.address], { account: owner.account });
+    await assert.rejects(f.paymentAmount(1n, agent2), DENIED);
+    await networkHelpers.time.increase(HOUR);
+    const read = async (index: bigint) => {
+      const before = (await f.totals(agent2)).balance;
+      const tx = await f.budget.write.release([1n, index], { account: stranger.account });
+      const h = await f.handles();
+      for (const handle of [h.balance, h.spent]) {
+        for (const who of [agent, vendor, auditor, stranger]) await assert.rejects(f.dec(handle, who), DENIED);
+      }
+      assert.equal(await f.dec(await f.moved(tx), vendor, f.cusdc.address), 0n); // the vendor sees 0 either way
+      return (await f.totals(agent2)).balance - before;
+    };
+    assert.equal(await read(0n), 0n);
+    const snapshot = async () => {
+      await f.budget.write.shareTotals([1n], { account: owner.account });
+      return (await f.totals(auditor)).balance;
+    };
+    const before = await snapshot();
+    assert.equal(await read(1n), 800n);
+    assert.equal((await snapshot()) - before, 800n);
+  });
+
+  // Without the guard the veto runs before pay has booked the payment: spent goes below 0 and wraps to the maximum.
+  void it('the token cannot call the owner’s veto back into a running pay or release', async function () {
+    const f = await deploy('MockCUSDCReentrant');
+    const token = await viem.getContractAt('MockCUSDCReentrant', f.cusdc.address);
+    const abi = f.budget.abi;
+    const run = (to: Addr, data: Addr) => token.write.exec([to, data]);
+    const args = async (contract: Addr, value: bigint) => {
+      const e = await f.enc(contract, token.address, value);
+      return [e.externalEuint64, e.inputProof] as const;
+    };
+    // Account 2 belongs to the token itself.
+    const roles = [agent.account.address, auditor.account.address] as const;
+    await run(f.budget.address, encodeFunctionData({ abi, functionName: 'openAccount', args: roles }));
+    const listed = [2n, vendor.account.address, true] as const;
+    await run(f.budget.address, encodeFunctionData({ abi, functionName: 'setVendor', args: listed }));
+    await f.usdc.write.mint([owner.account.address, 1_000n]);
+    await f.usdc.write.approve([token.address, 1_000n], { account: owner.account });
+    await token.write.wrap([token.address, 1_000n], { account: owner.account });
+    const [amount, proof] = await args(token.address, 1_000n);
+    const data = encodeAbiParameters([{ type: 'uint256' }], [2n]);
+    await run(
+      token.address,
+      encodeFunctionData({
+        abi: f.cusdc.abi,
+        functionName: 'confidentialTransferAndCall',
+        args: [f.budget.address, amount, proof, data],
+      }),
+    );
+    const policyArgs = [2n, ...(await args(f.budget.address, 100n)), HOUR, 0] as const;
+    await run(f.budget.address, encodeFunctionData({ abi, functionName: 'setHoldPolicy', args: policyArgs }));
+
+    const guard = toFunctionSelector('ReentrancyGuardReentrantCall()');
+    const veto = encodeFunctionData({ abi, functionName: 'veto', args: [2n, 0n] });
+    const books = async () => {
+      const h = await f.handles(2n);
+      return { balance: await f.dec(h.balance, agent), spent: await f.dec(h.spent, agent) };
+    };
+    await token.write.setCallback([veto]);
+    await f.pay(400n, { id: 2n }); // held
+    assert.deepEqual(await books(), { balance: 600n, spent: 400n });
+    assert.deepEqual([await token.read.entered(), await token.read.lastError()], [false, guard]);
+    await token.write.setCallback(['0x']);
+    await f.pay(300n, { id: 2n }); // index 1, held: still pending while index 0 is released
+    await networkHelpers.time.increase(HOUR);
+    await token.write.setCallback([encodeFunctionData({ abi, functionName: 'veto', args: [2n, 1n] })]);
+    await f.budget.write.release([2n, 0n]);
+    assert.deepEqual([await token.read.entered(), await token.read.lastError()], [false, guard]);
+    assert.equal((await f.payment(1n, 2n)).status, PENDING);
+    assert.deepEqual(await books(), { balance: 300n, spent: 700n });
+    await token.write.setCallback(['0x']);
+    await run(f.budget.address, encodeFunctionData({ abi, functionName: 'veto', args: [2n, 1n] })); // control
+    assert.deepEqual(await books(), { balance: 600n, spent: 400n });
+  });
+
+  // A token that turned hostile, and an account of its accomplice (the stranger) next to the victim's account 1.
+  async function deployLying() {
+    const f = await deploy('MockCUSDCLying');
+    const token = await viem.getContractAt('MockCUSDCLying', f.cusdc.address);
+    const s = { account: stranger.account };
+    const me = stranger.account.address;
+    await f.fund(5_000n);
+    await f.budget.write.openAccount([me, me], s);
+    await f.budget.write.setVendor([2n, me, true], s);
+    const e = await f.enc(f.budget.address, me, 0n);
+    await f.budget.write.setHoldPolicy([2n, e.externalEuint64, e.inputProof, HOUR, 0], s);
+    await f.mint(stranger, 1_000n);
+    await f.send(stranger, 1_000n, 2n);
+    await f.pay(100n, { id: 2n, from: stranger, to: stranger }); // held
+    const ways = {
+      fund: () => token.write.fakeFunding([f.budget.address, me, 2n]),
+      pay: () => f.pay(100n, { id: 2n, from: stranger, to: stranger }),
+      release: () => f.budget.write.release([2n, 0n], s),
+      releaseMany: () => f.budget.write.releaseMany([2n, [0n]], s),
+      reclaim: () => f.reclaim(100n, stranger, 2n),
+    };
+    return { ...f, token, ways };
+  }
+
+  // Without the check the accomplice reads the number in its own balance or payment record.
+  void it('a token cannot pass off another account’s number as money that moved: funding, pay, release and reclaim all fail', async function () {
+    const f = await deployLying();
+    await f.setCap(700n);
+    await f.setPeriodCap(1_900n);
+    await f.setHold(450n);
+    await f.pay(600n); // held
+    const [totals, limits, victim] = [await f.handles(), await f.policy(), await f.payment(0n)];
+    const { periodCap, periodSpent, holdThreshold } = limits;
+    const { amount, held } = victim;
+    await networkHelpers.time.increase(HOUR);
+    const before = await f.handles(2n);
+    for (const [name, handle] of Object.entries({ ...totals, periodCap, periodSpent, holdThreshold, amount, held })) {
+      await f.token.write.claim([handle]);
+      for (const [way, go] of Object.entries(f.ways)) {
+        await assert.rejects(go(), err('NotTokenHandle'), `${name} through ${way}`);
+      }
+    }
+    assert.deepEqual(await f.handles(2n), before);
+    assert.equal(await f.budget.read.paymentCount([2n]), 1n);
+    assert.equal((await f.payment(0n, 2n)).status, PENDING); // so its owner can still veto it
+    await f.token.write.claim([ZERO_HANDLE]); // control: the same calls work once the token tells the truth
+    for (const go of [f.ways.pay, f.ways.release, f.ways.reclaim]) await go();
+    assert.deepEqual(await f.totals(stranger, 2n), { balance: 700n, spent: 200n });
+  });
+
+  // Known limit: a number the token made up itself passes the check. Whoever controls the token controls the pool.
+  void it('known limit: a token that reports made-up numbers can hand the whole pool to an accomplice', async function () {
+    const f = await deployLying();
+    await networkHelpers.time.increase(HOUR);
+    const balance = async () => (await f.totals(stranger, 2n)).balance;
+    assert.equal(await balance(), 900n);
+    await f.token.write.claimNumber([1_000n, f.budget.address]);
+    await f.ways.fund(); // nothing arrived
+    assert.equal(await balance(), 1_900n);
+    await f.token.write.claimNumber([2n ** 64n - 1_000n, f.budget.address]); // more than was asked for: the subtraction wraps
+    await f.ways.release(); // 100 left the pool
+    assert.equal(await balance(), 3_000n);
+    await f.ways.reclaim(); // 100 left the pool
+    assert.equal(await balance(), 4_000n);
+    await f.token.write.claim([ZERO_HANDLE]); // an honest token again
+    await f.reclaim(4_000n, stranger, 2n);
+    assert.equal(await f.tokenBalance(stranger), 4_200n); // it had put in 1,000
+    await f.reclaim(5_000n);
+    assert.equal(await f.tokenBalance(owner), 0n); // the victim's books still say 5,000, the pool holds 1,800
   });
 
   // Known limit (docs/PRIVACY.md): neither a new agent key nor delisting the vendor cancels what is already held.
@@ -1444,7 +1905,12 @@ void describe('AgentBudget (local FHE mock)', async function () {
     };
     const role = (address: string) => names[address.toLowerCase()] ?? address.toLowerCase();
     const vendorBalanceHandle = () => f.cusdc.read.confidentialBalanceOf([vendor.account.address]);
-    const state = async () => ({ ...(await f.handles()), ...(await f.policy()) });
+    const state = async () => ({
+      ...(await f.handles()),
+      ...(await f.policy()),
+      unheld: (await f.budget.read.holdWindow([1n]))[0],
+      refused: (await f.budget.read.refusals([1n]))[0],
+    });
 
     await f.fund(10_000n);
     await f.setCap(2_000n);
@@ -1458,7 +1924,8 @@ void describe('AgentBudget (local FHE mock)', async function () {
     const run = async (name: string, hash: Addr) => ({ name, hash, snap: await snap(hash) });
     const setters = [
       await run('setPeriodCap', await f.setPeriodCap(5_000n)),
-      await run('setHoldPolicy', await f.setHold(500n)),
+      await run('setHoldPolicy', await f.setHold(500n, HOUR, owner, DAY)),
+      await run('setRefusalLimit', await f.setRefusals(9n)),
     ];
     const [setPeriodTx, setHoldTx] = [setters[0].hash, setters[1].hash];
     // warm-up (index 0): first receipt initialises the vendor's token balance
@@ -1515,7 +1982,8 @@ void describe('AgentBudget (local FHE mock)', async function () {
       const gs = await grantsOf(r.hash);
       for (const g of gs) assert.ok(['budget', 'token', 'owner', 'agent', 'vendor'].includes(g.account), g.account);
       assert.deepEqual(granted(gs, 'agent'), set(p.amount, r.snap.balance, r.snap.spent, r.snap.periodSpent));
-      assert.deepEqual(granted(gs, 'owner'), set(p.amount, p.held, r.snap.balance, r.snap.spent, r.snap.periodSpent));
+      const { balance, spent, periodSpent, unheld, refused } = r.snap;
+      assert.deepEqual(granted(gs, 'owner'), set(p.amount, p.held, balance, spent, periodSpent, unheld, refused));
       assert.deepEqual(granted(gs, 'vendor'), set(r.snap.transfers[0], r.snap.vendorBal));
       assert.ok(gs.filter((g) => g.account === 'vendor').every((g) => g.caller === 'token'));
       shapes.push(gs.map((g) => `${g.caller}>${g.account}`).join(','));
@@ -1526,11 +1994,13 @@ void describe('AgentBudget (local FHE mock)', async function () {
     for (const x of logShapes) assert.equal(x, logShapes[0]); // ACL + executor + token + budget, all of them
     for (const x of inputLengths) assert.equal(x, inputLengths[0]);
 
-    // (b) Releases: no grant to the owner or the agent at all; the three look identical.
+    // (b) Releases: the owner and the agent are granted the new balance and spent total, on every release and
+    // nothing else (not what moved, not what came back); the three look identical.
     const relShapes: string[] = [];
     for (const r of [...releases, many]) {
       const gs = await grantsOf(r.hash);
-      for (const g of gs) assert.ok(['budget', 'token', 'vendor'].includes(g.account), g.account);
+      for (const g of gs) assert.ok(['budget', 'token', 'owner', 'agent', 'vendor'].includes(g.account), g.account);
+      for (const who of ['owner', 'agent']) assert.deepEqual(granted(gs, who), set(r.snap.balance, r.snap.spent));
       assert.deepEqual(granted(gs, 'vendor'), set(r.snap.transfers[0], r.snap.vendorBal));
       relShapes.push(await logShape(r.hash));
     }
@@ -1548,7 +2018,14 @@ void describe('AgentBudget (local FHE mock)', async function () {
     assert.deepEqual(granted(holdGrants, 'owner'), set(setters[1].snap.holdThreshold));
     assert.deepEqual(granted(periodGrants, 'agent'), set(setters[0].snap.periodSpent)); // a public zero
     assert.deepEqual(granted(periodGrants, 'owner'), set(setters[0].snap.periodCap, setters[0].snap.periodSpent));
-    for (const g of [...periodGrants, ...holdGrants]) assert.ok(['budget', 'owner', 'agent'].includes(g.account));
+    const refusalGrants = await grantsOf(setters[2].hash);
+    assert.deepEqual(granted(refusalGrants, 'agent'), []);
+    assert.deepEqual(
+      granted(refusalGrants, 'owner'),
+      set(...(await f.budget.read.refusals([1n])).slice(1), setters[2].snap.refused),
+    );
+    for (const g of [...periodGrants, ...holdGrants, ...refusalGrants])
+      assert.ok(['budget', 'owner', 'agent'].includes(g.account));
 
     // (e) No stored secret is a trivially encrypted handle (those carry their plaintext in a public event).
     const trivial = new Set<string>();
@@ -1680,7 +2157,7 @@ void describe('AgentBudget (local FHE mock)', async function () {
       ['reclaim', e3, await f.budget.write.reclaim([1n, e3.externalEuint64, e3.inputProof], o)],
       ['setPerTxCap', e4, await f.budget.write.setPerTxCap([1n, e4.externalEuint64, e4.inputProof], o)],
       ['setPeriodCap', e5, await f.budget.write.setPeriodCap([1n, e5.externalEuint64, e5.inputProof, DAY], o)],
-      ['setHoldPolicy', e6, await f.budget.write.setHoldPolicy([1n, e6.externalEuint64, e6.inputProof, HOUR], o)],
+      ['setHoldPolicy', e6, await f.budget.write.setHoldPolicy([1n, e6.externalEuint64, e6.inputProof, HOUR, DAY], o)],
     ] as const;
     assert.equal(await f.paymentAmount(0n), amount); // the amount really moved
     assert.equal(await f.dec((await f.handles()).perTxCap, owner), amount);
@@ -1709,6 +2186,7 @@ void describe('AgentBudget (local FHE mock)', async function () {
     const f = await deploy();
     await f.fund(0x2000n);
     await f.setCap(0x0200n);
+    await f.setRefusals(9n);
     await f.pay(1n); // warm-up: the first receipt initialises the vendor's token balance
     const runs = [
       ['ok', await f.pay(0x0111n)],
@@ -1764,6 +2242,8 @@ void describe('AgentBudget (local FHE mock)', async function () {
     await nextPeriod();
     const periodTx = await f.setPeriodCap(5_000n);
     const holdTx = await f.setHold(500n);
+    await f.setHold(500n, HOUR, owner, DAY);
+    const refusalTx = await f.setRefusals(9n);
     const payTx = await f.pay(800n);
     await f.pay(700n);
     const vetoTx = await f.budget.write.veto([1n, 1n], { account: owner.account });
@@ -1774,7 +2254,8 @@ void describe('AgentBudget (local FHE mock)', async function () {
     for (const [name, tx] of [
       ['setPeriodCap', periodTx],
       ['setHoldPolicy', holdTx],
-      ['pay (per-payment cap + period cap + hold)', payTx],
+      ['setRefusalLimit', refusalTx],
+      ['pay (per-payment cap + period cap + hold + refusal limit)', payTx],
       ['pay (same, first of a new period)', payNewPeriodTx],
       ['release', releaseTx],
       ['veto', vetoTx],

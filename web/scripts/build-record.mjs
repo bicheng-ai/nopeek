@@ -62,6 +62,7 @@ export function buildRecord(e) {
       holdAbove: decrypted('owner decrypts: hold threshold'),
       holdSeconds: e.settings.HOLD,
     },
+    vendor: e.wallets.vendor,
     auditor: {
       payments: e.checks.flatMap(
         (c) =>
@@ -83,6 +84,19 @@ export function buildRecord(e) {
   };
 }
 
+/** What the page needs of evidence/guest-desk.json (scripts/setup-desk.ts). It names its own AgentBudget: the record can be of another one. */
+export function buildDesk(desk, { explorer }) {
+  if (!desk.transactions.configure) throw new Error('The setup of the guest desk is not finished');
+  return {
+    chainId: desk.chainId,
+    explorer,
+    guestDesk: need(desk.guestDesk, 'guestDesk'),
+    agentBudget: need(desk.agentBudget, 'agentBudget'),
+    accountId: need(desk.accountId, 'accountId'),
+    decimals: desk.settings.decimals,
+  };
+}
+
 if (import.meta.main) {
   const source = process.argv[2] ?? new URL('../../evidence/bsc-testnet.json', import.meta.url);
   const record = buildRecord(JSON.parse(readFileSync(source, 'utf8')));
@@ -91,5 +105,7 @@ if (import.meta.main) {
     JSON.stringify(JSON.parse(list)).replaceAll(',', ', '),
   );
   writeFileSync(new URL('../src/record.json', import.meta.url), `${json}\n`);
+  const desk = JSON.parse(readFileSync(new URL('../../evidence/guest-desk.json', import.meta.url), 'utf8'));
+  writeFileSync(new URL('../src/desk.json', import.meta.url), `${JSON.stringify(buildDesk(desk, record), null, 2)}\n`);
   console.log(`src/record.json: ${record.payments.length} payments, ${record.counts.transactions} transactions`);
 }

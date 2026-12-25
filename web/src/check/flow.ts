@@ -35,6 +35,7 @@ export function createFlow({ load, online, reload, changed, count, start, readLi
     Object.assign(now, { offline: false, needsReload: false, reason: undefined }, more, { phase });
     changed();
   };
+  let partMissing = false; // a file of the page did not download: gone after an update, so asking again cannot mend it
   async function ask<T>(wait: Phase, failed: Phase, question: () => Promise<T>, answered: (answer: T) => void) {
     const mine = ++turn;
     if (!online()) return set(failed, { offline: true });
@@ -43,7 +44,7 @@ export function createFlow({ load, online, reload, changed, count, start, readLi
       const answer = await question();
       if (mine === turn) answered(answer);
     } catch (e) {
-      if (mine === turn) set(failed, { offline: !online(), reason: String(e) });
+      if (mine === turn) set(failed, { offline: !online(), needsReload: partMissing, reason: String(e) });
     }
   }
   const read = () =>
@@ -51,11 +52,16 @@ export function createFlow({ load, online, reload, changed, count, start, readLi
       'reading',
       'readFailed',
       () => {
+        partMissing = false;
         let timer: ReturnType<typeof setTimeout>;
         const limit = new Promise<never>((_, reject) => {
           timer = setTimeout(() => reject(new Error(`No answer within ${readLimit / 1000} s`)), readLimit);
         });
-        const answer = load().then((chain) => chain.readPayment(now.index));
+        const part = load().catch((e) => {
+          partMissing = true;
+          throw e;
+        });
+        const answer = part.then((chain) => chain.readPayment(now.index));
         return Promise.race([answer, limit]).finally(() => clearTimeout(timer));
       },
       (payment) => set('read', { payment }),
@@ -86,11 +92,11 @@ export function createFlow({ load, online, reload, changed, count, start, readLi
         case 'trying':
           return;
         case 'idle':
-        case 'readFailed':
           return read();
+        case 'readFailed':
         case 'unavailable':
-          if (!now.needsReload) return attempt();
-          return online() ? reload() : set('unavailable', { offline: true, needsReload: true });
+          if (!now.needsReload) return now.phase === 'readFailed' ? read() : attempt();
+          return online() ? reload() : set(now.phase, { offline: true, needsReload: true });
         case 'read':
           return attempt();
         case 'refused':

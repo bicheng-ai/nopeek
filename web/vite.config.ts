@@ -4,6 +4,7 @@ import record from './src/record.json' with { type: 'json' };
 
 export default defineConfig({
   base: './', // relative links, so the built folder works on any static host and under any path
+  build: { rollupOptions: { input: ['index.html', 'owner.html'] } },
   plugins: [
     {
       // The English words are in the HTML too: the page still says what it is when the program does not load.

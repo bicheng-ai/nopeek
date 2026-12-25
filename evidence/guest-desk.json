@@ -1,0 +1,32 @@
+{
+  "network": "BSC testnet",
+  "chainId": 97,
+  "guestDesk": "0x88855C157a0ddA26c5325c02bE94222aA035D3ed",
+  "agentBudget": "0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF",
+  "entryPoint": "0x0000000071727De22E5E9d8BAf0edAc6f37da032",
+  "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+  "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+  "admin": "0x311EF52AE0990571747c0d520A2625bA33e0E0B2",
+  "settings": {
+    "decimals": 6,
+    "perTxCap": "50000000",
+    "holdThreshold": "10000000",
+    "holdSeconds": 3600,
+    "paysPerDay": 40,
+    "maxFeePerGas": "100000000",
+    "funded": "1000000000000"
+  },
+  "transactions": {
+    "openAccount": "0x4f3111cb24253275fbd8a2c8c39f3e0ad444369352bb071cc422376145e5fcf6",
+    "setVendor": "0xa281948f497fdb16dfb691e07442011d1dac12450d89ab7b129b566b0460bff1",
+    "setPerTxCap": "0xf4a9006bf3beee863c8003343c917d4f4c8ee595d03516d355195e69af16a5d0",
+    "setHoldPolicy": "0x4e1175aee55989f897aee8aece7899c0851118059e385568ed938a54976a7747",
+    "mint": "0xca148f8db6681b06dfef597275e21a57edfda6413c3a9b83323894eaf3b251f0",
+    "approve": "0xe678c47689269ff76eb0e617477b57e3f75985027237f1761e493ebbe38d1049",
+    "wrap": "0x290a89e70eb94ef48078b725578488c67476b30a551b7bab7ca08b1b307cd954",
+    "fund": "0xad248e894dbc23a2cd41f9480beec466ebf7b0849577fbcfe8f8d017756d9bd1",
+    "deposit": "0x805e8c71300301067f4d5f3843665834849684b12976063e471a22997b1889ea",
+    "configure": "0xda9ba87db7089ff3efafdc38455c8320a645ba16d5437248b10c5dc3788b7b2c"
+  },
+  "accountId": "1"
+}

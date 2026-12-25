@@ -83,7 +83,7 @@ export function startCheck() {
       refused: w.go.next,
       opened: w.go.next,
       unavailable: now.needsReload && !now.offline ? w.go.reload : w.go.again,
-      readFailed: w.go.again,
+      readFailed: now.needsReload && !now.offline ? w.go.reload : w.go.again,
     }[now.phase];
     $('#check-note').textContent =
       now.phase === 'refused'

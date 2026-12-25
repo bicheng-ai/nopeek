@@ -1,0 +1,1714 @@
+{
+  "network": "BSC testnet",
+  "chainId": 97,
+  "explorer": "https://testnet.bscscan.com",
+  "startedAt": "2026-12-25T12:36:58.197Z",
+  "ok": true,
+  "contracts": {
+    "agentBudget": "0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF",
+    "cUSDCMock": "0xbD875FBC6048461f703691793049Da082CeF9e78",
+    "USDCMock": "0xF468c93b4F9c5Fc72698d0674B7C5c61ceD124DC",
+    "zamaAcl": "0x9Adac873Ae2f737AF011f0778305Cff0B220ac36"
+  },
+  "wallets": {
+    "owner": "0x311EF52AE0990571747c0d520A2625bA33e0E0B2",
+    "agent": "0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9",
+    "auditor": "0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545",
+    "vendor": "0x71051344efC0F461a9177eC0E8fd9d7041daD9f2",
+    "outsider": "0x1326C5b006f2Da484F093b7247E0433E3abCF1f8"
+  },
+  "settings": {
+    "MINT": "600000000",
+    "WRAP": "500000000",
+    "FUND": "300123457",
+    "PER_TX_CAP": "50000000",
+    "PERIOD_CAP": "100000000",
+    "PERIOD": 300,
+    "HOLD_THRESHOLD": "10000000",
+    "HOLD": 90,
+    "RECLAIM": "50000041",
+    "WINDOW": 600,
+    "REFUSAL_LIMIT": "2",
+    "decimals": 6
+  },
+  "transactions": [
+    {
+      "step": "deploy AgentBudget (hardhat ignition)",
+      "by": "owner",
+      "tx": "0xf28e28e2954c5fe5d7f438a10f9363db6121fa8260c85cbdf86fc0d5ef4719d2",
+      "block": "150535682",
+      "timestamp": "1798201933",
+      "time": "2026-12-25T12:32:13.000Z",
+      "gasUsed": "2721282",
+      "execGas": 2499562
+    },
+    {
+      "step": "mint USDCMock (public)",
+      "by": "owner",
+      "tx": "0xdfb69cc36aa12bd157492091f3d4a016b28147db020ea9e4c0a334f74895d5c6",
+      "block": "150536305",
+      "timestamp": "1798202214",
+      "time": "2026-12-25T12:36:54.000Z",
+      "gasUsed": "35475",
+      "execGas": 13879
+    },
+    {
+      "step": "approve cUSDCMock to take USDCMock (public)",
+      "by": "owner",
+      "tx": "0x3c3c8017612491c052168e27e9651991dde38be025226ee83e50a9195c280cbc",
+      "block": "150536315",
+      "timestamp": "1798202219",
+      "time": "2026-12-25T12:36:59.000Z",
+      "gasUsed": "46892",
+      "execGas": 25296
+    },
+    {
+      "step": "wrap USDCMock into cUSDCMock (public amount)",
+      "by": "owner",
+      "tx": "0xd7be377acfe2df5d7670c5c5c72a0f73103987f9fc5a419e83dee0c07caebe69",
+      "block": "150536325",
+      "timestamp": "1798202223",
+      "time": "2026-12-25T12:37:03.000Z",
+      "gasUsed": "354360",
+      "execGas": 332764
+    },
+    {
+      "step": "openAccount(agent, auditor)",
+      "by": "owner",
+      "tx": "0x153694f18bf40742a2831d89d8734ece956bb937c9f1be64f9ac7b9334b6ea75",
+      "block": "150536335",
+      "timestamp": "1798202228",
+      "time": "2026-12-25T12:37:08.000Z",
+      "gasUsed": "291812",
+      "execGas": 270012
+    },
+    {
+      "step": "setVendor(vendor, true)",
+      "by": "owner",
+      "tx": "0x2cb07644d2d72418698134ced194c0e30a81449a79043d5aa93b4eff3c9d6681",
+      "block": "150536346",
+      "timestamp": "1798202233",
+      "time": "2026-12-25T12:37:13.000Z",
+      "gasUsed": "48924",
+      "execGas": 27212
+    },
+    {
+      "step": "fund the budget: confidentialTransferAndCall (encrypted amount)",
+      "by": "owner",
+      "tx": "0xe047674b67463396ec778041c001413b62700143b238a49bfc7b0d0418baa1a0",
+      "block": "150536461",
+      "timestamp": "1798202284",
+      "time": "2026-12-25T12:38:04.000Z",
+      "gasUsed": "1089518",
+      "execGas": 1063330
+    },
+    {
+      "step": "setPerTxCap (encrypted)",
+      "by": "owner",
+      "tx": "0x9a6a3fa0495a1715596799f72216cadba7484821f0c345b02a2e526a13a5c8fe",
+      "block": "150536501",
+      "timestamp": "1798202302",
+      "time": "2026-12-25T12:38:22.000Z",
+      "gasUsed": "309794",
+      "execGas": 284254
+    },
+    {
+      "step": "setPeriodCap (encrypted cap, 300 s periods)",
+      "by": "owner",
+      "tx": "0xc70d1259fdaf38d2867217a8d4ef2b330d5b8993f56b4055115db6ad5e1cc316",
+      "block": "150536535",
+      "timestamp": "1798202318",
+      "time": "2026-12-25T12:38:38.000Z",
+      "gasUsed": "468076",
+      "execGas": 442408
+    },
+    {
+      "step": "setHoldPolicy (encrypted threshold, 90 s hold)",
+      "by": "owner",
+      "tx": "0xfbba98f00eefa6d2b0fa4d394db731368785427dd45951323b3ba2fbf5857c98",
+      "block": "150536572",
+      "timestamp": "1798202334",
+      "time": "2026-12-25T12:38:54.000Z",
+      "gasUsed": "355169",
+      "execGas": 329349
+    },
+    {
+      "step": "agent program pays invoice-001 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x13ac7b871cc1eb893714c1c8a5f66e92d0396c3473669db2f0467a6685c4fdc8",
+      "block": "150536754",
+      "timestamp": "1798202416",
+      "time": "2026-12-25T12:40:16.000Z",
+      "gasUsed": "1589290",
+      "execGas": 1563134
+    },
+    {
+      "step": "agent program pays invoice-002 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x1f99a357542b087aedc64a5650d58d7a6b9b434e701f9773c6d6f53aea4e9da9",
+      "block": "150536792",
+      "timestamp": "1798202434",
+      "time": "2026-12-25T12:40:34.000Z",
+      "gasUsed": "1476746",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program pays invoice-003 (encrypted amount)",
+      "by": "agent",
+      "tx": "0xc44c76ecd1f678c893033793d61782b0869523728dc79c629b19e03970b2c395",
+      "block": "150536826",
+      "timestamp": "1798202449",
+      "time": "2026-12-25T12:40:49.000Z",
+      "gasUsed": "1476770",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program pays invoice-004 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x39aac73adbbdf7ed929bb78628f01acf23f1979bbd72aed0f606846ea0c3d529",
+      "block": "150536860",
+      "timestamp": "1798202464",
+      "time": "2026-12-25T12:41:04.000Z",
+      "gasUsed": "1476782",
+      "execGas": 1450602
+    },
+    {
+      "step": "owner vetoes payment 3 while it is held",
+      "by": "owner",
+      "tx": "0xad7f49b49f046a30f44e9d794c98e9eeda50521b91f353f37368504de24f8f3d",
+      "block": "150536864",
+      "timestamp": "1798202466",
+      "time": "2026-12-25T12:41:06.000Z",
+      "gasUsed": "334031",
+      "execGas": 312687
+    },
+    {
+      "step": "agent program pays invoice-005 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x9a1dd9ff30e3c9878eea1a0ff7131bfe3b8b59132bde1fb6b832d28ea2002080",
+      "block": "150536898",
+      "timestamp": "1798202481",
+      "time": "2026-12-25T12:41:21.000Z",
+      "gasUsed": "1476770",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program pays invoice-006 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x911de2749b9786f45f996f318272f7fa29f405841eaec8290001f48a346e36b9",
+      "block": "150536931",
+      "timestamp": "1798202496",
+      "time": "2026-12-25T12:41:36.000Z",
+      "gasUsed": "1476758",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program pays invoice-007 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x07622758736e25274e5b5caf1def1bf197681d31503979fe68ac538a16a5e6e1",
+      "block": "150536962",
+      "timestamp": "1798202510",
+      "time": "2026-12-25T12:41:50.000Z",
+      "gasUsed": "1476782",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program pays invoice-008 (encrypted amount)",
+      "by": "agent",
+      "tx": "0xe6db5047d23e5522c840afd40ef015f740a7d7ec78eb9941920d83ef1197b717",
+      "block": "150536997",
+      "timestamp": "1798202526",
+      "time": "2026-12-25T12:42:06.000Z",
+      "gasUsed": "1476770",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program pays invoice-009 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x166f9f269f758022614790ab6d173028e182194c526c044476b4aaa38bb60ce0",
+      "block": "150537035",
+      "timestamp": "1798202543",
+      "time": "2026-12-25T12:42:23.000Z",
+      "gasUsed": "1476782",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent program releases every due payment: releaseMany([0, 1, 2, 4, 5, 6, 7, 8])",
+      "by": "agent",
+      "tx": "0xe5a9222421e145b4993e74764ac373777356a53a4d11ca8d06deeb6d1723dcb9",
+      "block": "150537243",
+      "timestamp": "1798202637",
+      "time": "2026-12-25T12:43:57.000Z",
+      "gasUsed": "3458760",
+      "execGas": 3436168
+    },
+    {
+      "step": "owner: shareWithAuditor(payments 1 and 2)",
+      "by": "owner",
+      "tx": "0xa611bec213b60b05865888e13baf1aae96a8a9d4283d593a5c81b24d67dad060",
+      "block": "150537351",
+      "timestamp": "1798202685",
+      "time": "2026-12-25T12:44:45.000Z",
+      "gasUsed": "119380",
+      "execGas": 97616
+    },
+    {
+      "step": "owner: shareTotals",
+      "by": "owner",
+      "tx": "0xaa9db6f4d0eec05d11d67d77abd95baee8cfae8c7d8db138372affb0aa5cf8f3",
+      "block": "150537362",
+      "timestamp": "1798202690",
+      "time": "2026-12-25T12:44:50.000Z",
+      "gasUsed": "158852",
+      "execGas": 137648
+    },
+    {
+      "step": "agent pays invoice-101 in the next period (encrypted amount)",
+      "by": "agent",
+      "tx": "0x2cfb96b1bde2578a7c622673e05792992f11d00f3bcb42c02ec3bf2ae2b4dd1d",
+      "block": "150537419",
+      "timestamp": "1798202716",
+      "time": "2026-12-25T12:45:16.000Z",
+      "gasUsed": "1532398",
+      "execGas": 1506230
+    },
+    {
+      "step": "agent pays invoice-102 in the next period (encrypted amount)",
+      "by": "agent",
+      "tx": "0xdc28ae3ea860eb350da418f745b92d8aa17e177aab5157ac29d5787e8fad8165",
+      "block": "150537454",
+      "timestamp": "1798202732",
+      "time": "2026-12-25T12:45:32.000Z",
+      "gasUsed": "1476782",
+      "execGas": 1450602
+    },
+    {
+      "step": "agent pays invoice-103 in the next period (encrypted amount)",
+      "by": "agent",
+      "tx": "0x5fde780bb1d39b0d90fa73e67f15340ef314562127ce44721ac7f57ad00992f1",
+      "block": "150537493",
+      "timestamp": "1798202749",
+      "time": "2026-12-25T12:45:49.000Z",
+      "gasUsed": "1476782",
+      "execGas": 1450602
+    },
+    {
+      "step": "vendor releases payment 10 (small: nothing was held)",
+      "by": "vendor",
+      "tx": "0x58446b176e2f1cc30e6245e44d723fd0ea54ed1b398c4ff2a67a723f5726c4db",
+      "block": "150537705",
+      "timestamp": "1798202845",
+      "time": "2026-12-25T12:47:25.000Z",
+      "gasUsed": "687286",
+      "execGas": 665942
+    },
+    {
+      "step": "outsider releases payment 11 (large: held)",
+      "by": "outsider",
+      "tx": "0x195e5b88eed3f1673a4e5c6fbf98196104b4b658d1e47902f15fac1d115396db",
+      "block": "150537715",
+      "timestamp": "1798202849",
+      "time": "2026-12-25T12:47:29.000Z",
+      "gasUsed": "687286",
+      "execGas": 665942
+    },
+    {
+      "step": "agent program releases what is left: releaseMany([9])",
+      "by": "agent",
+      "tx": "0x2800591345731832d8d3719a82b6f31bebc024d4767833f9040cbda25b4e7028",
+      "block": "150537726",
+      "timestamp": "1798202854",
+      "time": "2026-12-25T12:47:34.000Z",
+      "gasUsed": "687906",
+      "execGas": 666282
+    },
+    {
+      "step": "owner reclaims part of the budget (encrypted amount)",
+      "by": "owner",
+      "tx": "0xaf3e379bb558bd4568c4641cec98eeb5fa87f5eb2b48f28d9dc06eaa2c3816f2",
+      "block": "150537786",
+      "timestamp": "1798202881",
+      "time": "2026-12-25T12:48:01.000Z",
+      "gasUsed": "767305",
+      "execGas": 741777
+    },
+    {
+      "step": "owner: setHoldPolicy, now for the sum of 600 s (encrypted threshold)",
+      "by": "owner",
+      "tx": "0x3ccf5848c4329cbc3fe4672cd63d1acb9737c15acead8fac8d5ce6a9ce1b03d8",
+      "block": "150538082",
+      "timestamp": "1798203015",
+      "time": "2026-12-25T12:50:15.000Z",
+      "gasUsed": "301081",
+      "execGas": 275249
+    },
+    {
+      "step": "agent key pays stolen-piece-1 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x26085207a3de346ce8ec69d9af3bed31452579ff2404efba90ffe0f2465a3df0",
+      "block": "150538117",
+      "timestamp": "1798203030",
+      "time": "2026-12-25T12:50:30.000Z",
+      "gasUsed": "1699464",
+      "execGas": 1673272
+    },
+    {
+      "step": "agent key pays stolen-piece-2 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x5e707599fa88cc0f0ad9d52f308efe8b7aa5c779b9d17451d350308923e03b32",
+      "block": "150538153",
+      "timestamp": "1798203047",
+      "time": "2026-12-25T12:50:47.000Z",
+      "gasUsed": "1575683",
+      "execGas": 1549467
+    },
+    {
+      "step": "agent key pays stolen-piece-3 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x0e9dfac8116cb6a49283be8eea415783c9db44c997a4dd13159453c8f053e93b",
+      "block": "150538189",
+      "timestamp": "1798203063",
+      "time": "2026-12-25T12:51:03.000Z",
+      "gasUsed": "1575683",
+      "execGas": 1549467
+    },
+    {
+      "step": "owner: setRefusalLimit (encrypted number)",
+      "by": "owner",
+      "tx": "0x85e803ad9e84ffed8193bc717a2e7d590a0e20cf5b04b63cda5e105565c16b2e",
+      "block": "150538224",
+      "timestamp": "1798203078",
+      "time": "2026-12-25T12:51:18.000Z",
+      "gasUsed": "414494",
+      "execGas": 389002
+    },
+    {
+      "step": "agent key pays stolen-guess-1 (encrypted amount)",
+      "by": "agent",
+      "tx": "0x3daa94bd7e1b60e459234932dca1f0b0bd3244f6ab47880e42f594161589e229",
+      "block": "150538257",
+      "timestamp": "1798203093",
+      "time": "2026-12-25T12:51:33.000Z",
+      "gasUsed": "1722852",
+      "execGas": 1696696
+    },
+    {
+      "step": "agent key pays stolen-guess-2 (encrypted amount)",
+      "by": "agent",
+      "tx": "0xe53231bd2d0fc4d2b5bed3422bc42e29b78774b8cf9d9f51f8d0850fb63b82df",
+      "block": "150538292",
+      "timestamp": "1798203109",
+      "time": "2026-12-25T12:51:49.000Z",
+      "gasUsed": "1722912",
+      "execGas": 1696696
+    },
+    {
+      "step": "agent key pays stolen-locked-out (encrypted amount)",
+      "by": "agent",
+      "tx": "0xdfe94bd594040e7fb21d69d29cbf73f4f9869b4c5e5cbbd6b34d1b7cfe257be9",
+      "block": "150538319",
+      "timestamp": "1798203123",
+      "time": "2026-12-25T12:52:03.000Z",
+      "gasUsed": "1722948",
+      "execGas": 1696696
+    },
+    {
+      "step": "owner vetoes piece 3",
+      "by": "owner",
+      "tx": "0x88aa60e0bbc5dcdae89de0f1da2c5079a00887bcfff46586a6a3333f3a2ccb84",
+      "block": "150538356",
+      "timestamp": "1798203140",
+      "time": "2026-12-25T12:52:20.000Z",
+      "gasUsed": "334031",
+      "execGas": 312687
+    },
+    {
+      "step": "owner: setRefusalLimit again (unlocks the agent)",
+      "by": "owner",
+      "tx": "0x262c18b87fb5720f0638172540674d3d8e98472d611f7c8c4552f95dce225c52",
+      "block": "150538386",
+      "timestamp": "1798203153",
+      "time": "2026-12-25T12:52:33.000Z",
+      "gasUsed": "380342",
+      "execGas": 354802
+    },
+    {
+      "step": "agent key pays unlocked (encrypted amount)",
+      "by": "agent",
+      "tx": "0x90c03dac7c1517c3f0592aa7a3f5dd02a3f0db8277ffe9452c8c2a987895d24c",
+      "block": "150538417",
+      "timestamp": "1798203167",
+      "time": "2026-12-25T12:52:47.000Z",
+      "gasUsed": "1722828",
+      "execGas": 1696696
+    }
+  ],
+  "checks": [
+    {
+      "what": "owner decrypts: budget balance after funding",
+      "expected": "300123457",
+      "got": "300123457",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: per-payment cap",
+      "expected": "50000000",
+      "got": "50000000",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: period cap",
+      "expected": "100000000",
+      "got": "100000000",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: hold threshold",
+      "expected": "10000000",
+      "got": "10000000",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: own cUSDCMock balance went down by the funding",
+      "expected": "949753127",
+      "got": "949753127",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-001",
+      "expected": "1000001",
+      "got": "1000001",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-002",
+      "expected": "3210001",
+      "got": "3210001",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-003",
+      "expected": "20250003",
+      "got": "20250003",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-004",
+      "expected": "30330007",
+      "got": "30330007",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-005",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-006",
+      "expected": "4440013",
+      "got": "4440013",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-007",
+      "expected": "25750017",
+      "got": "25750017",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-008",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "agent program: accepted amount it reports for invoice-009",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "batch 1 was paid within one period",
+      "expected": 1,
+      "got": 1,
+      "ok": true
+    },
+    {
+      "what": "the veto came before that payment could be released",
+      "expected": true,
+      "got": true,
+      "ok": true
+    },
+    {
+      "what": "one releaseMany with the other 8 payments",
+      "expected": "0,1,2,4,5,6,7,8",
+      "got": "0,1,2,4,5,6,7,8",
+      "ok": true
+    },
+    {
+      "what": "payment 0 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 1 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 2 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 3 status (2 released, 3 vetoed)",
+      "expected": 3,
+      "got": 3,
+      "ok": true
+    },
+    {
+      "what": "payment 4 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 5 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 6 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 7 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "payment 8 status (2 released, 3 vetoed)",
+      "expected": 2,
+      "got": 2,
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: balance",
+      "expected": "245473422",
+      "got": "245473422",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: spent total",
+      "expected": "54650035",
+      "got": "54650035",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: spent this period (a veto does not give it back)",
+      "expected": "84980042",
+      "got": "84980042",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 0 accepted amount (instant)",
+      "expected": "1000001",
+      "got": "1000001",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 0 held amount (instant)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 1 accepted amount (instant)",
+      "expected": "3210001",
+      "got": "3210001",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 1 held amount (instant)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 2 accepted amount (held)",
+      "expected": "20250003",
+      "got": "20250003",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 2 held amount (held)",
+      "expected": "20250003",
+      "got": "20250003",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 3 accepted amount (held)",
+      "expected": "30330007",
+      "got": "30330007",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 3 held amount (held)",
+      "expected": "30330007",
+      "got": "30330007",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 4 accepted amount (over per-payment cap)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 4 held amount (over per-payment cap)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 5 accepted amount (instant)",
+      "expected": "4440013",
+      "got": "4440013",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 5 held amount (instant)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 6 accepted amount (held)",
+      "expected": "25750017",
+      "got": "25750017",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 6 held amount (held)",
+      "expected": "25750017",
+      "got": "25750017",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 7 accepted amount (over period cap)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 7 held amount (over period cap)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 8 accepted amount (over per-payment cap)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 8 held amount (over per-payment cap)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "agent decrypts: balance",
+      "expected": "245473422",
+      "got": "245473422",
+      "ok": true
+    },
+    {
+      "what": "agent decrypts: spent total",
+      "expected": "54650035",
+      "got": "54650035",
+      "ok": true
+    },
+    {
+      "what": "agent decrypts: spent this period",
+      "expected": "84980042",
+      "got": "84980042",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 0",
+      "expected": "1000001",
+      "got": "1000001",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 1",
+      "expected": "3210001",
+      "got": "3210001",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 2",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 3",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 4",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 5",
+      "expected": "4440013",
+      "got": "4440013",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 6",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 7",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at once for payment 8",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 0",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 1",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 2",
+      "expected": "20250003",
+      "got": "20250003",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 4",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 5",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 6",
+      "expected": "25750017",
+      "got": "25750017",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 7",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of payment 8",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: own cUSDCMock balance grew by everything accepted except the vetoed payment",
+      "expected": "178100167",
+      "got": "178100167",
+      "ok": true
+    },
+    {
+      "what": "auditor decrypts after sharing: payment 1 amount",
+      "expected": "3210001",
+      "got": "3210001",
+      "ok": true
+    },
+    {
+      "what": "auditor decrypts after sharing: payment 2 amount",
+      "expected": "20250003",
+      "got": "20250003",
+      "ok": true
+    },
+    {
+      "what": "auditor decrypts after sharing: balance snapshot",
+      "expected": "245473422",
+      "got": "245473422",
+      "ok": true
+    },
+    {
+      "what": "auditor decrypts after sharing: spent total snapshot",
+      "expected": "54650035",
+      "got": "54650035",
+      "ok": true
+    },
+    {
+      "what": "batch 2 was paid within one period",
+      "expected": 1,
+      "got": 1,
+      "ok": true
+    },
+    {
+      "what": "a later period than batch 1",
+      "expected": true,
+      "got": true,
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: balance after batch 2",
+      "expected": "181473325",
+      "got": "181473325",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: spent total after batch 2",
+      "expected": "118650132",
+      "got": "118650132",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: spent this period started again from 0",
+      "expected": "64000097",
+      "got": "64000097",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 9 accepted amount (held)",
+      "expected": "40000029",
+      "got": "40000029",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 9 held amount (held)",
+      "expected": "40000029",
+      "got": "40000029",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 10 accepted amount (instant)",
+      "expected": "2000031",
+      "got": "2000031",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 10 held amount (instant)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 11 accepted amount (held)",
+      "expected": "22000037",
+      "got": "22000037",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: payment 11 held amount (held)",
+      "expected": "22000037",
+      "got": "22000037",
+      "ok": true
+    },
+    {
+      "what": "the agent program released the one payment left",
+      "expected": "9",
+      "got": "9",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of the small payment",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of the large payment",
+      "expected": "22000037",
+      "got": "22000037",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: received at release of the first payment of the period",
+      "expected": "40000029",
+      "got": "40000029",
+      "ok": true
+    },
+    {
+      "what": "vendor decrypts: own cUSDCMock balance at the end",
+      "expected": "242100264",
+      "got": "242100264",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: balance after reclaim",
+      "expected": "131473284",
+      "got": "131473284",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: own cUSDCMock balance after reclaim",
+      "expected": "999753168",
+      "got": "999753168",
+      "ok": true
+    },
+    {
+      "what": "the stolen payments were made within one period",
+      "expected": 1,
+      "got": 1,
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: held part of piece 1 of 3",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: held part of piece 2 of 3",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: held part of piece 3 of 3",
+      "expected": "3000017",
+      "got": "3000017",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: accepted of guess 1, over the cap",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: accepted of guess 2, over the cap",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: accepted of a small payment after two refusals (locked out)",
+      "expected": "0",
+      "got": "0",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: what went out without waiting in this window",
+      "expected": "8500024",
+      "got": "8500024",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: refused payments",
+      "expected": "3",
+      "got": "3",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: refusal limit",
+      "expected": "2",
+      "got": "2",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: accepted of the same small payment after the unlock",
+      "expected": "500023",
+      "got": "500023",
+      "ok": true
+    },
+    {
+      "what": "owner decrypts: balance after the veto of piece 3 and the unlocked payment",
+      "expected": "122473237",
+      "got": "122473237",
+      "ok": true
+    },
+    {
+      "what": "control: the public wrap amount is found in the wrap transaction",
+      "expected": true,
+      "got": true,
+      "ok": true
+    },
+    {
+      "what": "encrypted amounts found in clear in any transaction",
+      "expected": 0,
+      "got": 0,
+      "ok": true
+    }
+  ],
+  "refusals": [
+    {
+      "who": "agent",
+      "what": "per-payment cap",
+      "handle": "0x2bc235a5a1dc2f0f2714cc21dc8b6ee37c0d2ce35f0000000000000000610500",
+      "block": "150537311",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0x2bc235a5a1dc2f0f2714cc21dc8b6ee37c0d2ce35f0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "period cap",
+      "handle": "0xe43f6707cf5eb25ac2599f6bb28c181a7c62d088fb0000000000000000610500",
+      "block": "150537311",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0xe43f6707cf5eb25ac2599f6bb28c181a7c62d088fb0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "hold threshold",
+      "handle": "0x18a052b28bf6b76172bc9d1db3ff811427499394fa0000000000000000610500",
+      "block": "150537311",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0x18a052b28bf6b76172bc9d1db3ff811427499394fa0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "held amount of payment 2",
+      "handle": "0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500",
+      "block": "150537311",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "vendor",
+      "what": "budget balance",
+      "handle": "0xc97181f692c189ff9f4b5f8da2b06069cf02000a69ff00000000000000610500",
+      "block": "150537346",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x71051344efC0F461a9177eC0E8fd9d7041daD9f2 is not entitled to decrypt encrypted value 0xc97181f692c189ff9f4b5f8da2b06069cf02000a69ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "vendor",
+      "what": "held amount of payment 2 (our handle, not the token transfer)",
+      "handle": "0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500",
+      "block": "150537346",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x71051344efC0F461a9177eC0E8fd9d7041daD9f2 is not entitled to decrypt encrypted value 0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "budget balance, before anything is shared",
+      "handle": "0xc97181f692c189ff9f4b5f8da2b06069cf02000a69ff00000000000000610500",
+      "block": "150537346",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0xc97181f692c189ff9f4b5f8da2b06069cf02000a69ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "spent total, before anything is shared",
+      "handle": "0x9e8f3b26f9bbf1eb6345b96b24eed17b1a92494027ff00000000000000610500",
+      "block": "150537346",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0x9e8f3b26f9bbf1eb6345b96b24eed17b1a92494027ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "payment 1 amount, before it is shared",
+      "handle": "0xe6eeb2bda3bedbc83ef5499769407c6075cbde9d2cff00000000000000610500",
+      "block": "150537346",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0xe6eeb2bda3bedbc83ef5499769407c6075cbde9d2cff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "payment 2 amount, before it is shared",
+      "handle": "0xad7c91cfb9709f8fd7c3a135edf558f1361078fceeff00000000000000610500",
+      "block": "150537346",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0xad7c91cfb9709f8fd7c3a135edf558f1361078fceeff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "payment 5 amount (never shared)",
+      "handle": "0xdf6a3229b93ba79bc92ee36ee7197237c65cd46917ff00000000000000610500",
+      "block": "150537368",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0xdf6a3229b93ba79bc92ee36ee7197237c65cd46917ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "held amount of payment 2 (sharing a payment does not include it)",
+      "handle": "0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "auditor",
+      "what": "per-payment cap",
+      "handle": "0x2bc235a5a1dc2f0f2714cc21dc8b6ee37c0d2ce35f0000000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x24Fe58B2347CCF95bE1fa7b46F3A3b9a74FC0545 is not entitled to decrypt encrypted value 0x2bc235a5a1dc2f0f2714cc21dc8b6ee37c0d2ce35f0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "budget balance",
+      "handle": "0xc97181f692c189ff9f4b5f8da2b06069cf02000a69ff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xc97181f692c189ff9f4b5f8da2b06069cf02000a69ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "spent total",
+      "handle": "0x9e8f3b26f9bbf1eb6345b96b24eed17b1a92494027ff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x9e8f3b26f9bbf1eb6345b96b24eed17b1a92494027ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "per-payment cap",
+      "handle": "0x2bc235a5a1dc2f0f2714cc21dc8b6ee37c0d2ce35f0000000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x2bc235a5a1dc2f0f2714cc21dc8b6ee37c0d2ce35f0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "period cap",
+      "handle": "0xe43f6707cf5eb25ac2599f6bb28c181a7c62d088fb0000000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xe43f6707cf5eb25ac2599f6bb28c181a7c62d088fb0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "spent this period",
+      "handle": "0x7b4b94e2eafd385a2cdde294318e92cc18f9a5477aff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x7b4b94e2eafd385a2cdde294318e92cc18f9a5477aff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "hold threshold",
+      "handle": "0x18a052b28bf6b76172bc9d1db3ff811427499394fa0000000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x18a052b28bf6b76172bc9d1db3ff811427499394fa0000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 0 amount",
+      "handle": "0xe8b41724e754b15b8a5bdf13cc12eccb00514bb4cfff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xe8b41724e754b15b8a5bdf13cc12eccb00514bb4cfff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 0 held amount",
+      "handle": "0xffb5fc87e6122f9203c44b8fc708f5aff09e96dc5bff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xffb5fc87e6122f9203c44b8fc708f5aff09e96dc5bff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 1 amount",
+      "handle": "0xe6eeb2bda3bedbc83ef5499769407c6075cbde9d2cff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xe6eeb2bda3bedbc83ef5499769407c6075cbde9d2cff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 1 held amount",
+      "handle": "0x344fde30fe5014df68fa23f7c5e00eb3443bcd35c8ff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x344fde30fe5014df68fa23f7c5e00eb3443bcd35c8ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 2 amount",
+      "handle": "0xad7c91cfb9709f8fd7c3a135edf558f1361078fceeff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xad7c91cfb9709f8fd7c3a135edf558f1361078fceeff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 2 held amount",
+      "handle": "0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x16403adac7d85c4fac81cf2e60fd6d0488ff495f92ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 3 amount",
+      "handle": "0x8c8ce18ae447d1daf8299e47b95eba7afe3f152dbfff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x8c8ce18ae447d1daf8299e47b95eba7afe3f152dbfff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 3 held amount",
+      "handle": "0xe5da3b49b664a167eaf0f2479b56798576c89cd41aff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xe5da3b49b664a167eaf0f2479b56798576c89cd41aff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 4 amount",
+      "handle": "0xadb3ed21c825f0d7d81413aaaf193bae3385de3dfaff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xadb3ed21c825f0d7d81413aaaf193bae3385de3dfaff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 4 held amount",
+      "handle": "0xbb43e46007da49b564842fb0dd19664b2bca370f0dff00000000000000610500",
+      "block": "150537378",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xbb43e46007da49b564842fb0dd19664b2bca370f0dff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 5 amount",
+      "handle": "0xdf6a3229b93ba79bc92ee36ee7197237c65cd46917ff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xdf6a3229b93ba79bc92ee36ee7197237c65cd46917ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 5 held amount",
+      "handle": "0xb7432e2f14dff7f9e800aafca3379a5de1768e8825ff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xb7432e2f14dff7f9e800aafca3379a5de1768e8825ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 6 amount",
+      "handle": "0xa4df084f452fe89bffa038eb482b762d6581a8400aff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xa4df084f452fe89bffa038eb482b762d6581a8400aff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 6 held amount",
+      "handle": "0xe580242a3747a91a2dd1e0baad2df20a59bf5fecf7ff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xe580242a3747a91a2dd1e0baad2df20a59bf5fecf7ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 7 amount",
+      "handle": "0xaa6b077125be1139f9db5a4a98c41527ca7148012dff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xaa6b077125be1139f9db5a4a98c41527ca7148012dff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 7 held amount",
+      "handle": "0x960e821028ab4eb1d913e747464b896041d97bc1aaff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x960e821028ab4eb1d913e747464b896041d97bc1aaff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 8 amount",
+      "handle": "0x8861af0cfe78fe4f9250c9a260c871bc714a60d4f0ff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x8861af0cfe78fe4f9250c9a260c871bc714a60d4f0ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "payment 8 held amount",
+      "handle": "0x18b5b83533846b8715dc90b1a1b28f75d7cef609ffff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0x18b5b83533846b8715dc90b1a1b28f75d7cef609ffff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "the vendor's cUSDCMock balance",
+      "handle": "0xada2f4f7d2ec245e40f2ee8ee473824a3125d6bde5ff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xada2f4f7d2ec245e40f2ee8ee473824a3125d6bde5ff00000000000000610500 on contract 0xbD875FBC6048461f703691793049Da082CeF9e78. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "outsider",
+      "what": "the token transfer of payment 1",
+      "handle": "0xa265bed1ffe8d2ed8af45a67577b6a1d16da41782bff00000000000000610500",
+      "block": "150537387",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0x1326C5b006f2Da484F093b7247E0433E3abCF1f8 is not entitled to decrypt encrypted value 0xa265bed1ffe8d2ed8af45a67577b6a1d16da41782bff00000000000000610500 on contract 0xbD875FBC6048461f703691793049Da082CeF9e78. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "what went out without waiting",
+      "handle": "0x34b2b4c2c337680a24547db9baa02d7577009c27a6ff00000000000000610500",
+      "block": "150538352",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0x34b2b4c2c337680a24547db9baa02d7577009c27a6ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "number of refused payments",
+      "handle": "0xeeb17217ca298690f66c3f96dafa38d0bf0860e500ff00000000000000610500",
+      "block": "150538352",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0xeeb17217ca298690f66c3f96dafa38d0bf0860e500ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "refusal limit",
+      "handle": "0xd2153837029e00aab85f3e37844fe2bd7eea722e520000000000000000610500",
+      "block": "150538352",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0xd2153837029e00aab85f3e37844fe2bd7eea722e520000000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    },
+    {
+      "who": "agent",
+      "what": "held part of piece 3",
+      "handle": "0x4dda463d9fc3a637157b0d9b7a93b1eaf7cde12a00ff00000000000000610500",
+      "block": "150538352",
+      "aclAllowed": false,
+      "error": "NotEntitledError: Account 0xBD3afA9B90db0Cd1BE726D783375d486BE8f8Dc9 is not entitled to decrypt encrypted value 0x4dda463d9fc3a637157b0d9b7a93b1eaf7cde12a00ff00000000000000610500 on contract 0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF. This is not a transient failure — the account needs an on-chain ACL grant before it can decrypt this encrypted value."
+    }
+  ],
+  "deploy": {
+    "step": "deploy AgentBudget (hardhat ignition)",
+    "by": "owner",
+    "tx": "0xf28e28e2954c5fe5d7f438a10f9363db6121fa8260c85cbdf86fc0d5ef4719d2",
+    "block": "150535682",
+    "timestamp": "1798201933",
+    "time": "2026-12-25T12:32:13.000Z",
+    "gasUsed": "2721282",
+    "gasPrice": "100000000"
+  },
+  "accountId": "2",
+  "payments": [
+    {
+      "index": "0",
+      "memo": "invoice-001",
+      "requested": "1000001",
+      "expected": {
+        "kind": "instant",
+        "accepted": "1000001",
+        "held": "0"
+      },
+      "payTx": "0x13ac7b871cc1eb893714c1c8a5f66e92d0396c3473669db2f0467a6685c4fdc8",
+      "agentProgramSawAccepted": "1000001"
+    },
+    {
+      "index": "1",
+      "memo": "invoice-002",
+      "requested": "3210001",
+      "expected": {
+        "kind": "instant",
+        "accepted": "3210001",
+        "held": "0"
+      },
+      "payTx": "0x1f99a357542b087aedc64a5650d58d7a6b9b434e701f9773c6d6f53aea4e9da9",
+      "agentProgramSawAccepted": "3210001"
+    },
+    {
+      "index": "2",
+      "memo": "invoice-003",
+      "requested": "20250003",
+      "expected": {
+        "kind": "held",
+        "accepted": "20250003",
+        "held": "20250003"
+      },
+      "payTx": "0xc44c76ecd1f678c893033793d61782b0869523728dc79c629b19e03970b2c395",
+      "agentProgramSawAccepted": "20250003"
+    },
+    {
+      "index": "3",
+      "memo": "invoice-004",
+      "requested": "30330007",
+      "expected": {
+        "kind": "held",
+        "accepted": "30330007",
+        "held": "30330007"
+      },
+      "payTx": "0x39aac73adbbdf7ed929bb78628f01acf23f1979bbd72aed0f606846ea0c3d529",
+      "agentProgramSawAccepted": "30330007"
+    },
+    {
+      "index": "4",
+      "memo": "invoice-005",
+      "requested": "60000011",
+      "expected": {
+        "kind": "over per-payment cap",
+        "accepted": "0",
+        "held": "0"
+      },
+      "payTx": "0x9a1dd9ff30e3c9878eea1a0ff7131bfe3b8b59132bde1fb6b832d28ea2002080",
+      "agentProgramSawAccepted": "0"
+    },
+    {
+      "index": "5",
+      "memo": "invoice-006",
+      "requested": "4440013",
+      "expected": {
+        "kind": "instant",
+        "accepted": "4440013",
+        "held": "0"
+      },
+      "payTx": "0x911de2749b9786f45f996f318272f7fa29f405841eaec8290001f48a346e36b9",
+      "agentProgramSawAccepted": "4440013"
+    },
+    {
+      "index": "6",
+      "memo": "invoice-007",
+      "requested": "25750017",
+      "expected": {
+        "kind": "held",
+        "accepted": "25750017",
+        "held": "25750017"
+      },
+      "payTx": "0x07622758736e25274e5b5caf1def1bf197681d31503979fe68ac538a16a5e6e1",
+      "agentProgramSawAccepted": "25750017"
+    },
+    {
+      "index": "7",
+      "memo": "invoice-008",
+      "requested": "40000019",
+      "expected": {
+        "kind": "over period cap",
+        "accepted": "0",
+        "held": "0"
+      },
+      "payTx": "0xe6db5047d23e5522c840afd40ef015f740a7d7ec78eb9941920d83ef1197b717",
+      "agentProgramSawAccepted": "0"
+    },
+    {
+      "index": "8",
+      "memo": "invoice-009",
+      "requested": "70000023",
+      "expected": {
+        "kind": "over per-payment cap",
+        "accepted": "0",
+        "held": "0"
+      },
+      "payTx": "0x166f9f269f758022614790ab6d173028e182194c526c044476b4aaa38bb60ce0",
+      "agentProgramSawAccepted": "0"
+    },
+    {
+      "index": "9",
+      "memo": "invoice-101",
+      "requested": "40000029",
+      "expected": {
+        "kind": "held",
+        "accepted": "40000029",
+        "held": "40000029"
+      },
+      "payTx": "0x2cfb96b1bde2578a7c622673e05792992f11d00f3bcb42c02ec3bf2ae2b4dd1d"
+    },
+    {
+      "index": "10",
+      "memo": "invoice-102",
+      "requested": "2000031",
+      "expected": {
+        "kind": "instant",
+        "accepted": "2000031",
+        "held": "0"
+      },
+      "payTx": "0xdc28ae3ea860eb350da418f745b92d8aa17e177aab5157ac29d5787e8fad8165"
+    },
+    {
+      "index": "11",
+      "memo": "invoice-103",
+      "requested": "22000037",
+      "expected": {
+        "kind": "held",
+        "accepted": "22000037",
+        "held": "22000037"
+      },
+      "payTx": "0x5fde780bb1d39b0d90fa73e67f15340ef314562127ce44721ac7f57ad00992f1"
+    }
+  ],
+  "budgetLeftInAccount": "122473237",
+  "gas": {
+    "execGas": "gasUsed - 21000 - calldata gas (4 per zero byte, 16 per other byte)",
+    "leftOut": "payment 0 (first receipt of the vendor) and the first payment of the next period (it resets the period spend)",
+    "pay": {
+      "instant": [
+        {
+          "payment": "1",
+          "gasUsed": "1476746",
+          "execGas": 1450602
+        },
+        {
+          "payment": "5",
+          "gasUsed": "1476758",
+          "execGas": 1450602
+        },
+        {
+          "payment": "10",
+          "gasUsed": "1476782",
+          "execGas": 1450602
+        }
+      ],
+      "held": [
+        {
+          "payment": "2",
+          "gasUsed": "1476770",
+          "execGas": 1450602
+        },
+        {
+          "payment": "3",
+          "gasUsed": "1476782",
+          "execGas": 1450602
+        },
+        {
+          "payment": "6",
+          "gasUsed": "1476782",
+          "execGas": 1450602
+        },
+        {
+          "payment": "11",
+          "gasUsed": "1476782",
+          "execGas": 1450602
+        }
+      ],
+      "overPerPaymentCap": [
+        {
+          "payment": "4",
+          "gasUsed": "1476770",
+          "execGas": 1450602
+        },
+        {
+          "payment": "8",
+          "gasUsed": "1476782",
+          "execGas": 1450602
+        }
+      ],
+      "overPeriodCap": [
+        {
+          "payment": "7",
+          "gasUsed": "1476770",
+          "execGas": 1450602
+        }
+      ]
+    },
+    "release": {
+      "small": {
+        "gasUsed": "687286",
+        "execGas": 665942
+      },
+      "large": {
+        "gasUsed": "687286",
+        "execGas": 665942
+      }
+    },
+    "releaseMany8": {
+      "gasUsed": "3458760",
+      "execGas": 3436168
+    },
+    "window": [
+      {
+        "memo": "stolen-piece-2",
+        "gasUsed": "1575683",
+        "execGas": 1549467
+      },
+      {
+        "memo": "stolen-piece-3",
+        "gasUsed": "1575683",
+        "execGas": 1549467
+      }
+    ],
+    "refusalLimit": [
+      {
+        "memo": "stolen-guess-1",
+        "gasUsed": "1722852",
+        "execGas": 1696696
+      },
+      {
+        "memo": "stolen-guess-2",
+        "gasUsed": "1722912",
+        "execGas": 1696696
+      },
+      {
+        "memo": "stolen-locked-out",
+        "gasUsed": "1722948",
+        "execGas": 1696696
+      }
+    ]
+  },
+  "plaintextSearch": {
+    "how": "each encrypted amount as 32-byte and as 8-byte hex, looked for in the input data and in every log topic and log data of every transaction above",
+    "searchedFor": {
+      "FUND": "300123457",
+      "PER_TX_CAP": "50000000",
+      "PERIOD_CAP": "100000000",
+      "HOLD_THRESHOLD": "10000000",
+      "RECLAIM": "50000041",
+      "TOO_MUCH": "51000019",
+      "SMALL": "500023",
+      "piece-1": "4000011",
+      "piece-2": "4500013",
+      "piece-3": "3000017",
+      "invoice-001": "1000001",
+      "invoice-002": "3210001",
+      "invoice-003": "20250003",
+      "invoice-004": "30330007",
+      "invoice-005": "60000011",
+      "invoice-006": "4440013",
+      "invoice-007": "25750017",
+      "invoice-008": "40000019",
+      "invoice-009": "70000023",
+      "invoice-101": "40000029",
+      "invoice-102": "2000031",
+      "invoice-103": "22000037"
+    },
+    "transactions": 41,
+    "hits": [],
+    "control": {
+      "what": "the public wrap amount is found in the wrap transaction",
+      "found": true
+    }
+  },
+  "finishedAt": "2026-12-25T12:53:12.258Z"
+}

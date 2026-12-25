@@ -109,6 +109,9 @@
   padding: 8px 0;
   text-underline-offset: 4px;
 }
+.rest .note a + a {
+  margin-left: 20px;
+}
 /* the word of the first screen again */
 #limits {
   list-style: none;
@@ -130,7 +133,7 @@
     --k: 0.42;
   }
 }
-@media (min-aspect-ratio: 17/20) and (max-width: 980px) {
+@media (min-aspect-ratio: 17/20) and (min-width: 567.02px) and (max-width: 980px) {
   /* the rings get the whole width, or their words would not fit on the coin */
   .rest {
     --r: min((100vw - 2 * var(--m) - 32px) / (1.105 * (1 + var(--k))), 420px);
@@ -143,7 +146,7 @@
     grid-area: 2/2;
   }
 }
-@media (max-aspect-ratio: 17/20) {
+@media (max-aspect-ratio: 17/20), (max-width: 567px) {
   .rest {
     --k: 0.42;
     --r: min((100vw - 2 * var(--m)) * 0.8, 520px);
@@ -191,7 +194,7 @@
     margin-bottom: 24px;
   }
 }
-@media (max-aspect-ratio: 17/20) and (max-width: 380px) {
+@media (max-width: 380px) {
   .rest {
     --r: calc((100vw - 2 * var(--m)) * 0.92);
   }

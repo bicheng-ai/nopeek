@@ -1,0 +1,54 @@
+/* The stage of the check screen (check.css). In place of the code there is the loot: in clear for whoever holds the key. */
+#took {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--s) * 1.02);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+/* encrypted, and on its way */
+.stage .sealed {
+  visibility: hidden;
+}
+:is(.locking, .sending, .opening, .unread, .full) #took {
+  visibility: hidden;
+}
+:is(.locking, .sending, .opening, .unread, .full) .sealed {
+  visibility: visible;
+}
+.sealed {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: calc(var(--s) * 0.68);
+  letter-spacing: -0.02em;
+}
+/* held: the ring is red. The N comes with the visitor's no. */
+:is(.held, .stopping, .unstopped) .o .red {
+  opacity: 1;
+}
+.facts a {
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.menu:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .held .o {
+    animation: hit 0.26s ease-out both;
+  }
+  .gone #took {
+    animation: away 0.7s cubic-bezier(0.6, 0, 0.9, 0.4) both;
+  }
+  @keyframes away {
+    to {
+      transform: translateX(calc(var(--s) * -2.6));
+    }
+  }
+}

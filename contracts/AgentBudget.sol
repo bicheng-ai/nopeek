@@ -28,7 +28,7 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         address auditor; // reads only what the owner shares
         bool paused;
         euint64 balance; // unspent budget
-        euint64 spent; // total paid out or held for release; a veto takes its amount back off
+        euint64 spent; // total paid out or held for release, minus what came back; sticks at the uint64 maximum
         euint64 perTxCap; // owner-set ceiling for one payment; unset = no cap
         euint64 sharedBalance; // last shareTotals() snapshot
         euint64 sharedSpent;
@@ -36,22 +36,31 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         euint64 periodSpent; // accepted in period `periodIndex`; stale once that period is over, until the next pay
         uint32 periodLength; // seconds, public
         uint64 periodIndex; // block.timestamp / periodLength when periodSpent was last reset
-        euint64 holdThreshold; // owner-set: a payment above it waits for release; unset = nothing is ever held
+        euint64 holdThreshold; // owner-set: what may leave without waiting for release; unset = nothing is ever held
         uint32 holdSeconds; // how long the owner has to veto before anyone may release, public
+        euint64 refused; // payments refused since the owner last set the refusal limit. Owner-only
+        uint32 holdWindow; // the threshold is for the sum of so many seconds, public; 0 = for each payment alone
+        uint64 holdWindowIndex; // block.timestamp / holdWindow when `unheld` was last reset
+        euint64 unheld; // approved to leave without waiting in window `holdWindowIndex`; a token can move less. Owner-only
+        euint64 refusalLimit; // owner-set: that many refusals lock the agent out; unset = never
     }
 
     struct Payment {
         address vendor;
         uint64 timestamp;
-        euint64 amount; // what left the budget (paid at once + held): 0 if the request was over a limit
+        // What left the budget at pay time (paid at once + held): 0 if the request was over a limit.
+        // Does not change when the token refuses the release: the token's transfers tell what the vendor received.
+        euint64 amount;
         bytes32 memo; // public
         euint64 held; // the part waiting for release: all of `amount` or 0. Owner-only. Unset with no hold policy
         uint64 releaseAt; // from this time on anyone may release
         HoldStatus status;
     }
 
-    /// Releases run one token transfer after another on the same pooled balance, so their HCU depth adds up
-    /// (limit 5M per transaction): measured in test "releaseMany".
+    /// Releases run one token transfer after another on the same pooled balance, so their HCU total and depth add up
+    /// (limits 20M and 5M per transaction). 8 use about half of the total with a plain ERC-7984 token, measured in
+    /// test "releaseMany". A token with extra rules costs more: only 5 fit with OpenZeppelin's freezable one (depth).
+    /// Measure again before choosing one. Releasing one by one always remains.
     uint256 public constant MAX_RELEASE_BATCH = 8;
 
     IERC7984 public immutable token;
@@ -72,13 +81,15 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
     event AuditorSet(uint256 indexed id, address indexed auditor);
     event PerTxCapSet(uint256 indexed id);
     event PeriodCapSet(uint256 indexed id, uint32 periodLength);
-    event HoldPolicySet(uint256 indexed id, uint32 holdSeconds);
+    event HoldPolicySet(uint256 indexed id, uint32 holdSeconds, uint32 windowSeconds);
+    event RefusalLimitSet(uint256 indexed id);
     event Released(uint256 indexed id, uint256 index);
     event Vetoed(uint256 indexed id, uint256 index);
     event PaymentsShared(uint256 indexed id, address indexed auditor, uint256[] indexes);
     event TotalsShared(uint256 indexed id, address indexed auditor);
 
     error NotToken();
+    error NotTokenHandle();
     error NotOwner();
     error NotAgent();
     error UnknownAccount();
@@ -171,16 +182,47 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
     /// @notice Owner sets the encrypted threshold above which a payment is held for `holdSeconds` (public) instead
     /// of paid at once. Only the owner can decrypt it. Applies to payments made from now on. `holdSeconds` is the
     /// owner's veto window and cannot be 0.
-    function setHoldPolicy(uint256 id, externalEuint64 encThreshold, bytes calldata proof, uint32 holdSeconds)
-        external
-    {
+    /// With `windowSeconds` the threshold is what may go out without waiting in one window of that length, all
+    /// payments and vendors together, so that a large amount cut into small ones is held as well. A payment that does
+    /// not fit is held as a whole, a smaller one after it can still fit. With 0 each payment is looked at alone.
+    /// Windows are aligned to the clock, like the periods: around a boundary up to twice the threshold can go out
+    /// without waiting. Every call restarts the count.
+    function setHoldPolicy(
+        uint256 id,
+        externalEuint64 encThreshold,
+        bytes calldata proof,
+        uint32 holdSeconds,
+        uint32 windowSeconds
+    ) external {
         Account storage a = _owned(id);
         if (holdSeconds == 0) revert BadPeriod(); // 0 = no time to veto: the agent could release at once
         a.holdThreshold = FHE.fromExternal(encThreshold, proof);
         FHE.allowThis(a.holdThreshold);
         FHE.allow(a.holdThreshold, a.owner);
         a.holdSeconds = holdSeconds;
-        emit HoldPolicySet(id, holdSeconds);
+        a.holdWindow = windowSeconds;
+        a.holdWindowIndex = type(uint64).max; // no real window: the next payment starts a fresh one
+        emit HoldPolicySet(id, holdSeconds, windowSeconds);
+    }
+
+    /// @notice Owner sets the encrypted number of refused payments after which every further one moves 0 as well, until
+    /// the owner calls this again, which restarts the count. A limit of 0 locks at once, a huge one never.
+    /// Without it the agent can search for the hidden limits at no cost. The number is a secret like the limits: who
+    /// knows it stops one try before the lock. Nothing on chain tells that an account is locked. The agent notices when
+    /// an amount that used to go through moves 0.
+    /// An honest mistake counts too, and so does a bill over a limit that a vendor sends to an agent that pays every
+    /// bill: it can lock the agent out for all vendors. Replacing the agent does not restart the count. Payments that
+    /// are held already still go out when their time is over: veto them, or pause first.
+    /// The idea is from AgentPurse (github.com/moneymind-agent/agentpurse, MIT), where it is called strikes.
+    function setRefusalLimit(uint256 id, externalEuint64 encLimit, bytes calldata proof) external {
+        Account storage a = _owned(id);
+        a.refusalLimit = FHE.fromExternal(encLimit, proof);
+        FHE.allowThis(a.refusalLimit);
+        FHE.allow(a.refusalLimit, a.owner);
+        a.refused = FHE.asEuint64(0);
+        FHE.allowThis(a.refused);
+        FHE.allow(a.refused, a.owner);
+        emit RefusalLimitSet(id);
     }
 
     // ───────────────────────────── money in
@@ -193,6 +235,9 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         returns (ebool)
     {
         if (msg.sender != address(token)) revert NotToken();
+        // Here and in _send: a hostile token could otherwise name an account's number as the amount that moved, and an
+        // accomplice would read it in its own balance. A number the token made up itself still passes.
+        if (!FHE.isAllowed(amount, msg.sender)) revert NotTokenHandle();
         uint256 id = abi.decode(data, (uint256));
         Account storage a = _get(id);
         if (from != a.owner) revert NotOwner();
@@ -209,9 +254,10 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
     // ───────────────────────────── money out
 
     /// @notice The agent pays an allow-listed vendor. A request above the balance, the per-payment cap or what is
-    /// left of the period cap moves 0 instead of reverting (a revert would leak the comparison). The payment is
-    /// recorded either way. With a hold policy, an accepted amount above the threshold stays here until release;
-    /// at or under it, it is paid at once. Both run the same operations and leave the budget at once.
+    /// left of the period cap, or from an agent that is locked out (setRefusalLimit), moves 0 instead of reverting (a
+    /// revert would leak the comparison). The payment is recorded either way. With a hold policy, an accepted amount
+    /// above the threshold (with a window: above what is left of it) stays here until release; otherwise it is paid at
+    /// once. Both run the same operations and leave the budget at once.
     function pay(uint256 id, address vendor, externalEuint64 encAmount, bytes calldata proof, bytes32 memo)
         external
         nonReentrant
@@ -226,7 +272,7 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         p.timestamp = uint64(block.timestamp);
         p.memo = memo;
         if (FHE.isInitialized(a.holdThreshold)) {
-            euint64 instant = FHE.select(FHE.le(approved, a.holdThreshold), approved, FHE.asEuint64(0));
+            euint64 instant = _withoutHold(a, approved);
             p.held = FHE.sub(approved, instant);
             FHE.allowThis(p.held);
             FHE.allow(p.held, a.owner); // not the agent: one payment would tell it which side of the threshold it is
@@ -242,8 +288,16 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
 
     /// @notice Sends the held part of a payment (possibly 0) to its vendor once the hold time is over. Anyone may
     /// call, so the vendor depends on neither the owner nor the agent. Not while the account is paused.
+    /// Whatever the token does not move goes back to the budget; the status is Released either way, so it does not
+    /// prove that the vendor was paid: the vendor decrypts what it received. If that is too little, the agent has to
+    /// pay again, and the period spend is not given back. Anyone can cause this while the token refuses transfers:
+    /// the owner pauses first, then nothing can be released.
+    /// A token that takes a fee from this contract and reports less than what left it cannot be used: the fee would be
+    /// put back on the balance here (and stay on it in pay and reclaim) although the pool no longer holds it.
     function release(uint256 id, uint256 index) external nonReentrant {
-        _release(_get(id), id, index);
+        Account storage a = _get(id);
+        _release(a, id, index);
+        _allowTotals(a);
     }
 
     /// @notice Release several payments at once. Fails as a whole if one of them cannot be released.
@@ -251,17 +305,17 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         if (indexes.length > MAX_RELEASE_BATCH) revert TooMany();
         Account storage a = _get(id);
         for (uint256 i = 0; i < indexes.length; i++) _release(a, id, indexes[i]);
+        _allowTotals(a); // once, after the loop: the totals in between would tell what each payment gave back
     }
 
     /// @notice The owner cancels a payment that has not been released yet (also after the hold time, also while
     /// paused). The held part goes back to the budget. The period spend is not given back.
-    function veto(uint256 id, uint256 index) external {
+    function veto(uint256 id, uint256 index) external nonReentrant {
         Account storage a = _owned(id);
         Payment storage p = payments[id][index];
         if (p.status != HoldStatus.Pending) revert NotPending();
         p.status = HoldStatus.Vetoed;
-        a.balance = FHE.add(a.balance, p.held);
-        a.spent = FHE.sub(a.spent, p.held); // cannot wrap: pay added at least this much
+        _giveBack(a, p.held);
         _allowTotals(a);
         emit Vetoed(id, index);
     }
@@ -331,6 +385,18 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         return (a.periodCap, a.periodSpent, a.periodLength, a.periodIndex, a.holdThreshold, a.holdSeconds);
     }
 
+    /// `unheld` counts only while `window` is not 0 and block.timestamp / window equals `index`. Otherwise nothing has
+    /// gone out without waiting in the current window yet.
+    function holdWindow(uint256 id) external view returns (euint64 unheld, uint32 window, uint64 index) {
+        Account storage a = _accounts[id];
+        return (a.unheld, a.holdWindow, a.holdWindowIndex);
+    }
+
+    function refusals(uint256 id) external view returns (euint64 count, euint64 limit) {
+        Account storage a = _accounts[id];
+        return (a.refused, a.refusalLimit);
+    }
+
     function paymentCount(uint256 id) external view returns (uint256) {
         return payments[id].length;
     }
@@ -343,18 +409,28 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
         if (p.status != HoldStatus.Pending) revert NotPending();
         if (block.timestamp < p.releaseAt) revert TooEarly();
         p.status = HoldStatus.Released;
-        // The pool always covers a held amount: it left the account balance at pay time and stayed here.
-        _send(p.vendor, p.held);
+        // The pool always covers a held amount: it left the account balance at pay time and stayed here. A token with
+        // extra rules (a freeze, a holding limit) may still move less.
+        _giveBack(a, FHE.sub(p.held, _send(p.vendor, p.held)));
         emit Released(id, index);
+    }
+
+    /// Puts `back` (all or part of a held amount, possibly 0) on the balance again and takes it off the spent total.
+    /// The caller grants the new totals.
+    function _giveBack(Account storage a, euint64 back) internal {
+        a.balance = FHE.add(a.balance, back);
+        // Cannot wrap: pay added at least this much. At the maximum the real figure is unknown, so it stays there.
+        a.spent = FHE.select(FHE.eq(a.spent, type(uint64).max), a.spent, FHE.sub(a.spent, back));
     }
 
     /// Sends `amount` from this contract and returns what actually moved (ERC-7984 may move less).
     function _send(address to, euint64 amount) internal returns (euint64 sent) {
         FHE.allowTransient(amount, address(token));
         sent = token.confidentialTransfer(to, amount);
+        if (!FHE.isAllowed(sent, address(token))) revert NotTokenHandle();
     }
 
-    /// The amount if it passes every limit of the account, otherwise 0.
+    /// The amount if it passes every limit of the account and the agent is not locked out, otherwise 0.
     function _approve(Account storage a, euint64 amt) internal returns (euint64) {
         ebool ok = FHE.le(amt, a.balance);
         if (FHE.isInitialized(a.perTxCap)) ok = FHE.and(ok, FHE.le(amt, a.perTxCap));
@@ -364,7 +440,28 @@ contract AgentBudget is ZamaBscConfig, ReentrancyGuard, IERC7984Receiver {
             // what is already spent. Comparing against it also avoids the wrap of spent + amt.
             ok = FHE.and(ok, FHE.le(amt, FHE.sub(a.periodCap, FHE.min(a.periodCap, a.periodSpent))));
         }
+        if (FHE.isInitialized(a.refusalLimit)) {
+            ok = FHE.and(ok, FHE.lt(a.refused, a.refusalLimit));
+            a.refused = FHE.add(a.refused, FHE.asEuint64(FHE.not(ok))); // cannot wrap: one per transaction
+            FHE.allowThis(a.refused);
+            FHE.allow(a.refused, a.owner);
+        }
         return FHE.select(ok, amt, FHE.asEuint64(0));
+    }
+
+    /// The amount if it may go out without waiting, otherwise 0.
+    function _withoutHold(Account storage a, euint64 amt) internal returns (euint64 instant) {
+        if (a.holdWindow == 0) return FHE.select(FHE.le(amt, a.holdThreshold), amt, FHE.asEuint64(0));
+        uint64 index = uint64(block.timestamp / a.holdWindow);
+        if (index != a.holdWindowIndex) {
+            a.holdWindowIndex = index;
+            a.unheld = FHE.asEuint64(0);
+        }
+        // `unheld` never exceeds the threshold it was counted under, and a new threshold restarts it: no wrap.
+        instant = FHE.select(FHE.le(amt, FHE.sub(a.holdThreshold, a.unheld)), amt, FHE.asEuint64(0));
+        a.unheld = FHE.add(a.unheld, instant);
+        FHE.allowThis(a.unheld);
+        FHE.allow(a.unheld, a.owner); // not the agent: it would tell which side of the threshold a payment is
     }
 
     /// Takes `out` (what left the budget) off the balance and adds it to the totals. Grants owner and agent.
