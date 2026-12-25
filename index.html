@@ -2,10 +2,11 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <!-- Only this page's own files, the public node and Zama's testnet relayer. The SDK needs data: and WebAssembly. -->
+    <!-- Only this page's own files, the public node, the public bundler, and what Zama's SDK asks: its testnet relayer,
+         its public key files and its registry on Sepolia. The SDK needs data: and WebAssembly. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' data: https://bsc-testnet-dataseed.bnbchain.org https://relayer.testnet.zama.org; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' data: https://bsc-testnet-dataseed.bnbchain.org https://relayer.testnet.zama.org https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com https://ethereum-sepolia-rpc.publicnode.com https://public.pimlico.io; base-uri 'none'; form-action 'none'"
     />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <title>NoPeek: a private wallet for AI agents</title>
@@ -15,8 +16,10 @@
     />
     <meta name="theme-color" content="#1FD283" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-    <script type="module" crossorigin src="./assets/index-BHAGQIGs.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BaUUH6wR.css">
+    <script type="module" crossorigin src="./assets/index-R3VHjVFO.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/desk-DBZqsUx5.js">
+    <link rel="stylesheet" crossorigin href="./assets/desk-CIte6s26.css">
+    <link rel="stylesheet" crossorigin href="./assets/index-AmiZJ2Gu.css">
   </head>
   <body>
     <a class="skip" href="#eyes" data-t="skip">Skip to the twelve payments</a>
@@ -72,12 +75,12 @@
             <h1 id="hero-title" data-t="hero.h1">Let your AI agent pay.
 You can still say no.</h1>
             <p class="what" data-t="hero.what">A private wallet for AI agents.</p>
-            <p class="sub"><span data-t="hero.sub">Small payments go through. Big ones wait. Payment amounts stay encrypted.</span><a class="next" href="#eyes" data-t="hero.next">Take a peek</a></p>
+            <p class="sub"><span data-t="hero.sub">Small payments go through. Big ones wait. Payment amounts stay encrypted.</span><a class="next" href="#steal" data-t="hero.next">Now rob it yourself</a></p>
           </div>
           <div class="side">
             <p id="st"></p>
             <button class="go" id="go"></button>
-            <p class="note" data-t="hero.note">Testnet replay, sped up. No real money.</p>
+            <p class="note" data-t="hero.note">Based on a testnet run. No real money.</p>
           </div>
         </div>
         <div class="sr">
@@ -85,6 +88,66 @@ You can still say no.</h1>
           <ul id="rec"></ul>
         </div>
         <p class="sr" id="live" aria-live="polite"></p>
+      </section>
+
+      <section class="check" id="steal" aria-labelledby="steal-title">
+        <div class="stage" id="steal-stage" aria-hidden="true">
+          <div class="code">
+            <p id="took">40</p>
+            <p class="sealed">•••••</p>
+          </div>
+          <div class="o">
+            <picture>
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/closed_p-CiZl_PIg.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./assets/closed-D63RYgMA.webp" width="1300" height="1360" alt="" loading="lazy" />
+            </picture>
+            <picture class="white">
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/white_p-SxmGRIUs.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./assets/white-CzpAur__.webp" width="1300" height="1360" alt="" loading="lazy" />
+            </picture>
+            <picture class="red">
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/red_p-CF5Tghxg.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./assets/red-CX5amnCT.webp" width="1300" height="1360" alt="" loading="lazy" />
+            </picture>
+          </div>
+          <picture class="n">
+            <source
+              media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+              srcset="./assets/n_p-C-ycxal-.webp"
+              width="800"
+              height="911"
+            />
+            <img src="./assets/n-Cr-E0YIY.webp" width="1100" height="1254" alt="" loading="lazy" />
+          </picture>
+        </div>
+        <div class="say">
+          <h2 id="steal-title" data-t="steal.h2">Rob our agent.
+Then say no.</h2>
+          <p class="sub" data-t="steal.sub">You have its key. Take what you can. Then sit in the owner’s chair.</p>
+        </div>
+        <ul class="facts" id="steal-facts"></ul>
+        <div class="side">
+          <p class="st" id="steal-st"></p>
+          <select class="menu" id="loot" data-label="steal.pick"></select>
+          <button class="go on" id="steal-go"></button>
+          <p class="note" id="steal-note"></p>
+          <p class="sr" id="steal-live" aria-live="polite"></p>
+        </div>
       </section>
 
       <section class="eyes" id="eyes" aria-labelledby="eyes-title">
@@ -96,7 +159,12 @@ You can still say no.</h1>
             <button data-role="auditor" data-t="eyes.role.auditor">Auditor</button>
             <button data-role="owner" data-t="eyes.role.owner">Owner</button>
           </div>
-          <p class="told" id="told" aria-live="polite"></p>
+          <!-- only without the program, which puts its own words here -->
+          <p class="told" id="told" aria-live="polite">
+            <a href="https://github.com/bicheng-ai/nopeek/blob/main/evidence/bsc-testnet.json"
+              >See the record on GitHub</a
+            >
+          </p>
         </div>
         <div class="slab">
           <ol class="board" id="board"></ol>
@@ -121,24 +189,49 @@ You can still say no.</h1>
           </div>
           <div class="o">
             <picture>
-              <source media="(max-aspect-ratio: 17/20)" srcset="./assets/closed_p-CiZl_PIg.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/closed_p-CiZl_PIg.webp"
+                width="900"
+                height="941"
+              />
               <img src="./assets/closed-D63RYgMA.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
             <picture class="open">
-              <source media="(max-aspect-ratio: 17/20)" srcset="./assets/open_p-D3vi84Ad.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/open_p-D3vi84Ad.webp"
+                width="900"
+                height="941"
+              />
               <img src="./assets/open-CRktGwog.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
             <picture class="white">
-              <source media="(max-aspect-ratio: 17/20)" srcset="./assets/white_p-SxmGRIUs.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/white_p-SxmGRIUs.webp"
+                width="900"
+                height="941"
+              />
               <img src="./assets/white-CzpAur__.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
             <picture class="red">
-              <source media="(max-aspect-ratio: 17/20)" srcset="./assets/red_p-CF5Tghxg.webp" width="900" height="941" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/red_p-CF5Tghxg.webp"
+                width="900"
+                height="941"
+              />
               <img src="./assets/red-CX5amnCT.webp" width="1300" height="1360" alt="" loading="lazy" />
             </picture>
           </div>
           <picture class="n">
-            <source media="(max-aspect-ratio: 17/20)" srcset="./assets/n_p-C-ycxal-.webp" width="800" height="911" />
+            <source
+              media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+              srcset="./assets/n_p-C-ycxal-.webp"
+              width="800"
+              height="911"
+            />
             <img src="./assets/n-Cr-E0YIY.webp" width="1100" height="1254" alt="" loading="lazy" />
           </picture>
         </div>
@@ -161,7 +254,12 @@ Try to open it.</h2>
         <div class="medals">
           <div class="medal">
             <picture>
-              <source media="(max-aspect-ratio: 17/20)" srcset="./assets/public_p-uvF5Nd5L.webp" width="1000" height="1045" />
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/public_p-uvF5Nd5L.webp"
+                width="1000"
+                height="1045"
+              />
               <img src="./assets/public-DPjar_ik.webp" width="1500" height="1570" alt="" loading="lazy" />
             </picture>
             <svg id="engraved" viewBox="-1 -1 2 2" aria-hidden="true" translate="no"></svg>
@@ -170,7 +268,12 @@ Try to open it.</h2>
           <div class="secret">
             <div class="medal">
               <picture>
-                <source media="(max-aspect-ratio: 17/20)" srcset="./assets/closed_p-CiZl_PIg.webp" width="900" height="941" />
+                <source
+                  media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                  srcset="./assets/closed_p-CiZl_PIg.webp"
+                  width="900"
+                  height="941"
+                />
                 <img src="./assets/closed-D63RYgMA.webp" width="1300" height="1360" alt="" loading="lazy" />
               </picture>
             </div>
@@ -184,10 +287,15 @@ are hidden.</h2>
         </div>
         <div class="side">
           <h3 class="sr" data-t="rest.not">What it cannot do today</h3>
-          <ul id="limits"></ul>
+          <ul id="limits">
+            <li data-t="rest.lim.0">No real money yet.</li>
+            <li data-t="rest.lim.1">No audit yet.</li>
+            <li data-t="rest.lim.2">No AI deciding yet.</li>
+          </ul>
           <a class="go on" id="contract" href="https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f" target="_blank" rel="noopener" data-t="rest.go">See the contract on BscScan</a>
           <p class="note">
             <a href="https://github.com/bicheng-ai/nopeek" target="_blank" rel="noopener" data-t="rest.source">GitHub</a>
+            <a href="./owner.html" data-t="rest.own">Open your own account</a>
           </p>
         </div>
       </section>

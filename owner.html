@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- As index.html, without the bundler: the wallet sends. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data:; connect-src 'self' data: https://bsc-testnet-dataseed.bnbchain.org https://relayer.testnet.zama.org https://zama-mpc-testnet-public-efd88e2b.s3.eu-west-1.amazonaws.com https://ethereum-sepolia-rpc.publicnode.com; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>NoPeek: your account</title>
+    <meta
+      name="description"
+      content="See what your AI wants to pay, and say no. For the owner of a NoPeek account on BNB Smart Chain testnet."
+    />
+    <meta name="theme-color" content="#1FD283" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <script type="module" crossorigin src="./assets/owner-BPbsU7D-.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/desk-DBZqsUx5.js">
+    <link rel="modulepreload" crossorigin href="./assets/address-Btl8CiLO.js">
+    <link rel="stylesheet" crossorigin href="./assets/desk-CIte6s26.css">
+    <link rel="stylesheet" crossorigin href="./assets/owner-Ce3mNeLk.css">
+  </head>
+  <body>
+    <a class="skip" href="#rules" data-t="owner.skip" id="skip" hidden>Skip to the settings</a>
+    <header class="head">
+      <a class="brand" href="./index.html" data-label="owner.home" translate="no">
+        <svg viewBox="0 -45 645 190" fill="currentColor" aria-hidden="true">
+          <path
+            transform="translate(0 0)"
+            fill-rule="evenodd"
+            d="M0,0H50A50,50 0 0 1 100,50V100H70V50A20,20 0 0 0 30,50V100H0Z"
+          />
+          <path
+            transform="translate(109 0)"
+            fill-rule="evenodd"
+            d="M0,50a50,50 0 1 0 100,0a50,50 0 1 0 -100,0ZM30,50a20,20 0 1 1 40,0a20,20 0 1 1 -40,0Z"
+          />
+          <path
+            transform="translate(218 0)"
+            fill-rule="evenodd"
+            d="M0,0H50A50,50 0 0 1 50,100H30V145H0ZM30,50a20,20 0 1 1 40,0a20,20 0 1 1 -40,0Z"
+          />
+          <path transform="translate(327 0)" fill-rule="evenodd" d="M100,50H27V61H98.77A50,50 0 1 1 100,50Z" />
+          <path transform="translate(436 0)" fill-rule="evenodd" d="M100,50H27V61H98.77A50,50 0 1 1 100,50Z" />
+          <path
+            transform="translate(545 0)"
+            fill-rule="evenodd"
+            d="M0,-45H30V40L60,0H97L60,48L100,100H63L39,68L30,79V100H0Z"
+          />
+        </svg>
+      </a>
+      <select class="menu" id="accounts" data-label="owner.account" hidden></select>
+      <select class="menu" id="lang" aria-label="Language / 语言">
+        <option value="en" lang="en">English</option>
+        <option value="zh" lang="zh-Hans">简体中文</option>
+      </select>
+    </header>
+    <main>
+      <section class="check own plain" id="own" aria-labelledby="own-title">
+        <div class="stage" aria-hidden="true">
+          <div class="o">
+            <picture>
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/closed_p-CiZl_PIg.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./assets/closed-D63RYgMA.webp" width="1300" height="1360" alt="" />
+            </picture>
+            <picture class="white">
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/white_p-SxmGRIUs.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./assets/white-CzpAur__.webp" width="1300" height="1360" alt="" />
+            </picture>
+            <picture class="red">
+              <source
+                media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+                srcset="./assets/red_p-CF5Tghxg.webp"
+                width="900"
+                height="941"
+              />
+              <img src="./assets/red-CX5amnCT.webp" width="1300" height="1360" alt="" />
+            </picture>
+          </div>
+          <picture class="n">
+            <source
+              media="(max-aspect-ratio: 17/20), (max-width: 567px)"
+              srcset="./assets/n_p-C-ycxal-.webp"
+              width="800"
+              height="911"
+            />
+            <img src="./assets/n-Cr-E0YIY.webp" width="1100" height="1254" alt="" />
+          </picture>
+        </div>
+        <div class="queue" id="queue" role="group" data-label="owner.waits" hidden></div>
+        <p class="bud" id="bud" hidden><span data-t="owner.left">Left in the budget</span><b id="left"></b>cUSDC</p>
+        <div class="say">
+          <h1 id="own-title" tabindex="-1">
+            <span id="amount" hidden></span><span id="own-h" data-t="owner.h.start">Your money.
+Your no.</span>
+          </h1>
+          <p class="sub" id="own-sub" data-t="owner.sub.start">Connect the wallet that owns the budget. Not the wallet of the AI.</p>
+          <p class="sub" id="own-memo" hidden><span data-t="owner.calls">The AI calls it</span> <bdi></bdi></p>
+          <p class="sub" id="own-first" hidden><a class="next" href="#ai" data-t="owner.sub.first">Now connect your AI.</a></p>
+        </div>
+        <div class="side">
+          <p class="st" id="own-st"></p>
+          <div id="wallets" hidden></div>
+          <div id="slot">
+            <form id="f-open" hidden>
+              <label class="field"
+                ><span data-t="owner.set.agentField">Address of its wallet</span
+                ><input
+                  id="open-agent"
+                  name="open-agent"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="text"
+                  maxlength="60"
+              /></label>
+              <details>
+                <summary class="next" data-t="owner.set.auditorMore">Name an auditor</summary>
+                <label class="field"
+                  ><span data-t="owner.set.auditorField">Address of the auditor</span
+                  ><input
+                    id="open-auditor"
+                    name="open-auditor"
+                    autocomplete="off"
+                    spellcheck="false"
+                    inputmode="text"
+                    maxlength="60"
+                /></label>
+                <p class="note" data-t="owner.set.auditorNote">Sees nothing until you share it.</p>
+              </details>
+              <p class="tell" data-tell="open" role="status"></p>
+              <button class="go" data-t="owner.set.openGo">Open the account</button>
+            </form>
+          </div>
+          <a
+            class="go on"
+            id="own-get"
+            href="https://metamask.io/download"
+            target="_blank"
+            rel="noopener"
+            data-t="owner.go.get"
+            hidden
+          >Get MetaMask</a>
+          <button class="go" id="own-go"></button>
+          <p class="note" id="own-note"></p>
+          <p class="note" id="faucet" hidden>
+            <a
+              class="next"
+              href="https://www.bnbchain.org/en/testnet-faucet"
+              target="_blank"
+              rel="noopener"
+              data-t="owner.go.faucet"
+            >Get some at the faucet</a>
+            <span data-t="owner.n.faucet">Free. The faucet wants to see 0.002 real BNB in the same wallet.</span>
+          </p>
+          <p class="sr" id="own-live" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section class="past" id="past" aria-labelledby="past-title" hidden>
+        <h2 id="past-title" data-t="owner.past.h2">What it paid</h2>
+        <div>
+          <ol id="payments"></ol>
+          <p id="no-payments" data-t="owner.past.none">Nothing yet.</p>
+          <button class="next" id="older" data-t="owner.past.older">Show older ones</button>
+        </div>
+      </section>
+
+      <section class="rules" id="rules" aria-labelledby="rules-title" hidden>
+        <div>
+          <h2 id="rules-title" data-t="owner.set.h2">Your rules</h2>
+          <p class="note" id="me"></p>
+          <button class="next" id="leave" data-t="owner.set.leave">Disconnect</button>
+        </div>
+        <div class="list">
+          <div class="row">
+            <b data-t="owner.set.pause">Pause</b><span id="now-pause"></span>
+            <button class="go" id="pause" aria-describedby="pause-note"></button>
+            <p class="note" id="pause-note" data-t="owner.set.pauseNote">Nothing leaves then, not even what is held. You can still say no.</p>
+            <p class="tell" data-tell="pause" role="status"></p>
+          </div>
+          <dl class="row">
+            <dt data-t="owner.set.spent">Spent</dt>
+            <dd id="now-spent"></dd>
+            <dt data-t="owner.set.refused">Refused tries</dt>
+            <dd id="now-refused"></dd>
+          </dl>
+          <details name="set">
+            <summary><b data-t="owner.set.limits">Limits</b><span id="now-limits"></span></summary>
+            <form id="f-limits">
+              <label class="field"
+                ><span data-t="owner.set.perPay">Most per payment</span
+                ><input
+                  id="perPay"
+                  name="perPay"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="decimal"
+                  maxlength="20"
+                  value="50"
+              /></label>
+              <label class="field"
+                ><span data-t="owner.set.perDay">Most per day</span
+                ><input
+                  id="perDay"
+                  name="perDay"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="decimal"
+                  maxlength="20"
+                  value="100"
+              /></label>
+              <label class="field"
+                ><span data-t="owner.set.free">May leave per day without asking you</span
+                ><input
+                  id="free"
+                  name="free"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="decimal"
+                  maxlength="20"
+                  value="10"
+              /></label>
+              <label class="field"
+                ><span data-t="owner.set.hours">Hours the rest waits for your no</span
+                ><input
+                  id="hours"
+                  name="hours"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="numeric"
+                  maxlength="5"
+                  value="24"
+              /></label>
+              <label class="tick"
+                ><input type="checkbox" id="lock" name="lock" checked /><span data-t="owner.set.lock">Lock the AI out after too many refused tries</span
+              ></label>
+              <label class="field"
+                ><span data-t="owner.set.tries">Tries until it locks</span
+                ><input
+                  id="tries"
+                  name="tries"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="numeric"
+                  maxlength="5"
+                  value="5"
+              /></label>
+              <p class="tell" data-tell="limits" role="status"></p>
+              <button class="go" data-t="owner.set.limitsGo">Set the limits</button>
+            </form>
+          </details>
+          <details name="set">
+            <summary><b data-t="owner.set.vendors">Who may be paid</b><span id="now-vendors"></span></summary>
+            <ul id="vendors"></ul>
+            <form id="f-vendor">
+              <label class="field"
+                ><span data-t="owner.set.vendor">Address of the vendor</span
+                ><input id="vendor" name="vendor" autocomplete="off" spellcheck="false" inputmode="text" maxlength="60"
+              /></label>
+              <button type="button" class="next" id="shop" data-t="owner.set.shop">No address at hand? Use our test shop</button>
+              <p class="tell" data-tell="vendor" role="status"></p>
+              <button class="go" data-t="owner.set.vendorGo">Put it on the list</button>
+            </form>
+            <p class="note" data-t="owner.set.vendorsNote">The vendors this browser knows of. The chain keeps no list to read.</p>
+          </details>
+          <details name="set">
+            <summary><b data-t="owner.set.money">Give it more</b></summary>
+            <form id="f-money">
+              <label class="field"
+                ><span data-t="owner.set.amount">Amount in cUSDC</span
+                ><input
+                  id="amount-in"
+                  name="amount-in"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="decimal"
+                  maxlength="20"
+                  value="300"
+              /></label>
+              <p class="tell" data-tell="money" role="status"></p>
+              <button class="go" data-t="owner.set.moneyGo">Hand it over</button>
+            </form>
+          </details>
+          <details name="set">
+            <summary><b data-t="owner.set.back">Take money back</b></summary>
+            <form id="f-back">
+              <label class="field"
+                ><span data-t="owner.set.amount">Amount in cUSDC</span
+                ><input
+                  id="amount-out"
+                  name="amount-out"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="decimal"
+                  maxlength="20"
+              /></label>
+              <p class="note" data-t="owner.set.backNote">Ask for more than there is, and nothing moves. The AI may be paying in this very moment.</p>
+              <p class="tell" data-tell="back" role="status"></p>
+              <button class="go" data-t="owner.set.backGo">Take it back</button>
+              <button type="button" class="next" id="all" data-t="owner.set.all">Take all of it</button>
+            </form>
+          </details>
+          <details name="set">
+            <summary><b data-t="owner.set.agent">The AI</b><span id="now-agent" translate="no"></span></summary>
+            <form id="f-agent">
+              <label class="field"
+                ><span data-t="owner.set.agentField">Address of its wallet</span
+                ><input id="agent" name="agent" autocomplete="off" spellcheck="false" inputmode="text" maxlength="60"
+              /></label>
+              <p class="note" data-t="owner.set.agentNote">A new one takes over at once. The old one can still read what it could read before.</p>
+              <p class="tell" data-tell="agent" role="status"></p>
+              <button class="go" data-t="owner.set.agentGo">Replace the AI</button>
+            </form>
+          </details>
+          <details name="set">
+            <summary><b data-t="owner.set.auditor">Auditor</b><span id="now-auditor" translate="no"></span></summary>
+            <form id="f-auditor">
+              <label class="field"
+                ><span data-t="owner.set.auditorField">Address of the auditor</span
+                ><input
+                  id="auditor"
+                  name="auditor"
+                  autocomplete="off"
+                  spellcheck="false"
+                  inputmode="text"
+                  maxlength="60"
+              /></label>
+              <p class="note" data-t="owner.set.auditorNote">Sees nothing until you share it.</p>
+              <p class="tell" data-tell="auditor" role="status"></p>
+              <button class="go" data-t="owner.set.auditorGo">Name the auditor</button>
+            </form>
+          </details>
+          <details name="set">
+            <summary><b data-t="owner.set.share">Share with the auditor</b></summary>
+            <form id="f-share">
+              <p data-t="owner.set.shareNote">Sharing cannot be undone. Not by you, not by us.</p>
+              <ul id="ticks"></ul>
+              <p class="tell" data-tell="share" role="status"></p>
+              <button class="go" data-t="owner.set.shareGo">Share the ticked payments</button>
+              <button type="button" class="next" id="totals" data-t="owner.set.totalsGo">Share balance and spent total, as of now</button>
+            </form>
+          </details>
+          <details name="set" id="ai">
+            <summary><b data-t="owner.set.ai">Connect your AI</b></summary>
+            <p data-t="owner.set.aiNote">For Claude and other apps that take MCP servers. Put in the folder of your copy of NoPeek.</p>
+            <pre id="config" translate="no" tabindex="0"></pre>
+            <p data-t="owner.set.aiKey">Only the key of the AI goes into agent.env, never yours.</p>
+            <button class="go" id="copy"></button>
+          </details>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
