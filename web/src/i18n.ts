@@ -421,6 +421,8 @@ const en = {
       totalsGo: 'Share balance and spent total, as of now',
       ai: 'Connect your AI',
       aiNote: 'For Claude and other apps that take MCP servers. Put in the folder of your copy of NoPeek.',
+      aiHow: 'No copy yet? Start here',
+      aiHowUrl: 'https://github.com/bicheng-ai/nopeek/blob/main/README.md#connect-your-ai',
       aiKey: 'Only the key of the AI goes into agent.env, never yours.',
       copy: 'Copy',
       copied: 'Copied',
@@ -848,6 +850,8 @@ const zh: typeof en = {
       totalsGo: '分享现在的余额和已花总额',
       ai: '接上你的 AI',
       aiNote: '给 Claude 和其他支持 MCP 的应用。把文件夹换成你的 NoPeek 所在的位置。',
+      aiHow: '还没下载？看这里',
+      aiHowUrl: 'https://github.com/bicheng-ai/nopeek/blob/main/README.zh-CN.md#接上你的-ai',
       aiKey: 'agent.env 里只放 AI 的私钥，绝不要放你的。',
       copy: '复制',
       copied: '复制好了',
@@ -865,7 +869,7 @@ const zh: typeof en = {
   },
 };
 
-const STRINGS = { en, zh };
+export const STRINGS = { en, zh };
 export type Lang = keyof typeof STRINGS;
 let lang: Lang = 'en';
 const listeners: (() => void)[] = [];

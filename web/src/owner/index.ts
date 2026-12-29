@@ -500,6 +500,7 @@ export function startOwner() {
   });
 
   onLang(() => {
+    $<HTMLAnchorElement>('#how').href = t().owner.set.aiHowUrl;
     if (!flow) return;
     draw();
     drawPause();

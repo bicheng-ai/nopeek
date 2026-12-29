@@ -322,6 +322,13 @@ dl.row dd {
   max-width: 520px;
   margin-bottom: 20px;
 }
+#how {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  margin-top: -12px;
+  margin-bottom: 8px;
+}
 #vendors li {
   display: flex;
   align-items: center;
