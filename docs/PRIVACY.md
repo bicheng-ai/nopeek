@@ -2,11 +2,11 @@
 
 NoPeek hides **amounts and limits**. It does not hide **who pays whom, or when**.
 
-This page lists what each person can see, what stays public, what can be worked out anyway, and what the project cannot do yet. It describes the contract in this repository. The website uses this version on testnet; the end-to-end run used [the first one](ARCHITECTURE.md#the-deployed-versions).
+This page lists what each person can see, what stays public, what can be worked out anyway, and what the project cannot do yet. It describes the contract in this repository. The website and the end-to-end run use this version on testnet.
 
 - "Tested locally" means a test in [`test/AgentBudget.ts`](../test/AgentBudget.ts) or [`test/access-rules.ts`](../test/access-rules.ts) on a simulated chain.
 - "Tried locally" means a one-off test on the same simulated chain that is not in this repository.
-- "Measured on testnet" means the recorded run; its numbers are in the [README](../README.md#testnet-evidence).
+- "Measured on testnet" means the recorded run with this version; its numbers are in the [README](../README.md#testnet-evidence).
 
 ## Who can decrypt what
 
@@ -63,7 +63,7 @@ A payment that is paid at once, one that is held and one that is over a limit al
 
 - **Measured on testnet:** comparable payments that were paid at once, held, over the per-payment cap or over the period cap used exactly the same execution gas. Releasing a small payment and a large one also cost the same.
 - **Also measured on testnet, with the current contract:** with a hold window, a piece that was paid at once and one that was held used the same execution gas. So did two payments over the cap and one of an agent that was locked out.
-- **Not measured on testnet:** a payment over the balance. The sample is one account in each of two runs. Tested locally: paid at once, held, over the balance and locked out left the same records and used the same amount of encrypted work, with and without a window.
+- **Not measured on testnet:** a payment over the balance. The sample is one account in one run; the run with the first contract gave the same result for paid at once, held and over a cap. Tested locally: paid at once, held, over the balance and locked out left the same records and used the same amount of encrypted work, with and without a window.
 - The first payment of a new period or a new hold window costs more. That depends on the clock, not on the amount.
 - **Local chain only:** gas does differ there, because the simulator stores clear numbers.
 - **Measured on testnet:** none of the encrypted amounts was found in clear in any transaction of the run.
@@ -126,7 +126,7 @@ Before sharing totals, assume the auditor also learns these.
 
 4. **"Vetoed" does not mean the money came back.** With a hold policy, a small payment that was already paid can also be vetoed. Nothing returns, and the vendor keeps the money.
 5. **An auditor cannot see how much of a payment was held.** For a shared payment marked "vetoed", the auditor cannot tell from the payment alone whether it was paid. Use the totals snapshot to reconcile, but see [what snapshots around a veto show](#by-the-auditor).
-6. **The owner has to act in time.** If nobody vetoes, anyone can release once the waiting time is over. There is no notification yet: the owner has to look at the account on the [owner page](../web/owner.html) and send the veto from there.
+6. **The owner has to act in time.** If nobody vetoes, anyone can release once the waiting time is over. The [owner page](../web/owner.html) shows waiting payments and sends the veto. It can notify the owner only while it is open in a browser; nothing arrives when it is closed.
 7. **Replacing the agent or removing a vendor does not cancel waiting payments, and a pause does not stop the waiting time.** Use this order: pause, replace the agent, veto the suspicious payments one by one, set a new hold threshold, unpause. Before you unpause, look at every payment that is still waiting: anyone may be able to release it at once. If you veto first, the old agent can read from the balance which payments were held and narrow down the threshold. The new agent can read the same, which is why the threshold should change.
 8. **Vendors carry a delay.** Until a held payment is released, the owner can still veto it, even after the waiting time. A vendor should not treat it as received.
 9. **Below the threshold there is no delay.** A stolen agent key can still pay listed vendors small amounts. With a window, that is at most the threshold in each window, and up to twice the threshold in a short time around the moment a new window starts. Without a window, only the period cap limits it, if one is set.
@@ -157,7 +157,7 @@ Before sharing totals, assume the auditor also learns these.
 
 21. **Testnet only, with test tokens that have no value.** Do not use it with real money.
 22. **No third-party review has been done.**
-23. **Local tests simulate encryption.** Only the testnet run used real encryption.
+23. **Local tests simulate encryption.** Only the testnet runs used real encryption.
 24. **Decrypted numbers in our evidence need a key to reproduce.** Anyone can check the transactions, gas and access lists; the decrypted values rely on our record.
 25. **The website's live check trusts one public node.** If that node lied, the page could show a false "Refused". To be sure, read the contract through another node.
 26. **It depends on the Zama Protocol** to compute on encrypted numbers and to decrypt only for those on the access list.

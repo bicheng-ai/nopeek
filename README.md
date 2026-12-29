@@ -19,6 +19,8 @@ AI agents are starting to pay for data, APIs and services by themselves. Handing
 
 NoPeek puts limits on the agent and keeps the amounts and the limits encrypted. The contract behind it is named `AgentBudget`.
 
+**Why the limits have to be secret, and why this needs FHE.** If the hold threshold were public, a thief with the agent's key would read it, stay just under it, and nothing would ever wait for the owner. So the contract has to check each payment against numbers that it cannot read itself. Fully homomorphic encryption makes that possible: Zama's protocol compares, adds and subtracts the numbers while they stay encrypted.
+
 ## How it works
 
 1. The owner opens an account for an agent and lists the vendors it may pay.
@@ -26,7 +28,10 @@ NoPeek puts limits on the agent and keeps the amounts and the limits encrypted. 
 3. The owner can set three encrypted limits. Set them before funding, because an unset limit stops nothing:
    - the most a single payment may be;
    - the most the agent may spend in one period;
-   - a hold threshold: anything above it waits before the vendor gets it.
+   - a hold threshold: anything above it waits before the vendor gets it. It can count for each payment, or for everything that leaves within a set time, such as one day.
+
+   There is also a [refusal limit](docs/ARCHITECTURE.md#the-refusal-limit), encrypted too: after that many refused payments, nothing the agent sends goes through until the owner unlocks it. It cuts short a search for the limits by trying amounts.
+
 4. The agent pays. The contract checks the encrypted amount against the encrypted balance and limits without decrypting them.
    - **Over the balance, the per-payment cap or the period cap:** the transaction still succeeds, but the amount moved is 0. A failed transaction would tell outsiders something about the limits.
    - **At or under the hold threshold:** the vendor is paid at once.
@@ -63,10 +68,9 @@ Two parties the table leaves out:
 
 ## Testnet evidence
 
-The contract was deployed and run end to end on BSC testnet (chain ID 97) on 22 December 2026 (UTC). **That run used the first version.** The website now uses a newer one, deployed on 25 December 2026: [what changed](docs/ARCHITECTURE.md#the-deployed-versions).
+The contract was deployed and run end to end on BSC testnet (chain ID 97) on 25 December 2026 (UTC). The website uses the same contract, the third we deployed: [what changed](docs/ARCHITECTURE.md#the-deployed-versions).
 
-- First contract, used for this run: [`0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f`](https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f), source [verified on Sourcify](https://repo.sourcify.dev/97/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f)
-- Current contract, used by the website: [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF). Source not yet verified on an explorer
+- Contract: [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF). Source not yet verified on an explorer
 - Demo desk, which lets visitors pay without a wallet: [`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed). Source not yet verified on an explorer
 - Token: Zama's test token cUSDCMock, [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78)
 
@@ -74,48 +78,46 @@ The amounts below are test data that we publish on purpose. On the explorer they
 
 | Step                                          | Amount            | Transaction                                                                                                      |
 | --------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------------- |
-| Deploy the contract                           | none              | [0x049e4384…](https://testnet.bscscan.com/tx/0x049e43840aba5b3afb9e8f935fe4dfb42fb9bac0e8e97d3354dba1993f7de166) |
-| Convert test USDC into the encrypted token    | 500, **public**   | [0x903f2db4…](https://testnet.bscscan.com/tx/0x903f2db41bdad282777ef4257c55a704cd61d00224f2fd749697aa76b3a5cab1) |
-| Owner funds the budget                        | 300.123457        | [0x93f09f69…](https://testnet.bscscan.com/tx/0x93f09f698eb473ae0ac56a018d83894062045f8585aaa237ec75c4adb759c734) |
-| Agent pays, under the threshold: paid at once | 3.210001          | [0x40399e38…](https://testnet.bscscan.com/tx/0x40399e38416972ac188513fdd88652fd5065f2fbfb77686782dcdca510fe832d) |
-| Agent pays, above the threshold: held         | 20.250003         | [0xab8863b3…](https://testnet.bscscan.com/tx/0xab8863b3289a9fa1103b094b3342f57abc8959e21818531f9a4786d0ac612bed) |
-| Agent pays, above the threshold: held         | 30.330007         | [0x330ebae3…](https://testnet.bscscan.com/tx/0x330ebae317c25edc9be115207a325b99ed7456063be4ee85e3a37d490f28bba1) |
-| Owner vetoes that 30.330007 payment           | 30.330007 returns | [0x62567e8d…](https://testnet.bscscan.com/tx/0x62567e8d02387c6eb8d29e8a2489d5a73c209097a54b9db4c941122dfbad2312) |
-| Agent asks for 60.000011, over the 50 cap     | 0 moved           | [0x2cdc4414…](https://testnet.bscscan.com/tx/0x2cdc4414aa4ac5db6d9a7d9a35f2a0fc02b98cf26846df922243dcde7f3204b0) |
-| Agent releases the other 8 payments together  | encrypted         | [0x81378447…](https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da) |
-| Owner shares two payments with the auditor    | none              | [0xe35c8880…](https://testnet.bscscan.com/tx/0xe35c88804cd953e2cd81169af7473b5299b348a906f193748bfcf2ce764f34ba) |
-| Owner shares a snapshot of the totals         | none              | [0xd87de400…](https://testnet.bscscan.com/tx/0xd87de40039be2946104083942ddd45fe8a8a22bada04f7796cf587874fa2b1ae) |
+| Deploy the contract                           | none              | [0xf28e28e2…](https://testnet.bscscan.com/tx/0xf28e28e2954c5fe5d7f438a10f9363db6121fa8260c85cbdf86fc0d5ef4719d2) |
+| Convert test USDC into the encrypted token    | 500, **public**   | [0xd7be377a…](https://testnet.bscscan.com/tx/0xd7be377acfe2df5d7670c5c5c72a0f73103987f9fc5a419e83dee0c07caebe69) |
+| Owner funds the budget                        | 300.123457        | [0xe047674b…](https://testnet.bscscan.com/tx/0xe047674b67463396ec778041c001413b62700143b238a49bfc7b0d0418baa1a0) |
+| Agent pays, under the threshold: paid at once | 3.210001          | [0x1f99a357…](https://testnet.bscscan.com/tx/0x1f99a357542b087aedc64a5650d58d7a6b9b434e701f9773c6d6f53aea4e9da9) |
+| Agent pays, above the threshold: held         | 20.250003         | [0xc44c76ec…](https://testnet.bscscan.com/tx/0xc44c76ecd1f678c893033793d61782b0869523728dc79c629b19e03970b2c395) |
+| Agent pays, above the threshold: held         | 30.330007         | [0x39aac73a…](https://testnet.bscscan.com/tx/0x39aac73adbbdf7ed929bb78628f01acf23f1979bbd72aed0f606846ea0c3d529) |
+| Owner vetoes that 30.330007 payment           | 30.330007 returns | [0xad7f49b4…](https://testnet.bscscan.com/tx/0xad7f49b49f046a30f44e9d794c98e9eeda50521b91f353f37368504de24f8f3d) |
+| Agent asks for 60.000011, over the 50 cap     | 0 moved           | [0x9a1dd9ff…](https://testnet.bscscan.com/tx/0x9a1dd9ff30e3c9878eea1a0ff7131bfe3b8b59132bde1fb6b832d28ea2002080) |
+| Agent releases the other 8 payments together  | encrypted         | [0xe5a92224…](https://testnet.bscscan.com/tx/0xe5a9222421e145b4993e74764ac373777356a53a4d11ca8d06deeb6d1723dcb9) |
+| Owner shares two payments with the auditor    | none              | [0xa611bec2…](https://testnet.bscscan.com/tx/0xa611bec213b60b05865888e13baf1aae96a8a9d4283d593a5c81b24d67dad060) |
+| Owner shares a snapshot of the totals         | none              | [0xaa9db6f4…](https://testnet.bscscan.com/tx/0xaa9db6f4d0eec05d11d67d77abd95baee8cfae8c7d8db138372affb0aa5cf8f3) |
 
-What the full record shows ([evidence/bsc-testnet.json](evidence/bsc-testnet.json)):
+What the full record shows ([evidence/bsc-testnet-2.json](evidence/bsc-testnet-2.json)):
 
-- All 30 transactions succeeded, including the payments that moved 0.
-- 92 checks matched what we expected; 75 of them compare a decrypted number with the expected one.
-- 39 decryption attempts by people without access were refused by the Zama SDK.
-- None of the 17 encrypted amounts appears in clear in any of the 30 transactions. The public 500 does, which shows the search works.
+- All 41 transactions succeeded, including the payments that moved 0.
+- 104 checks matched what we expected; 86 of them compare a decrypted number with the expected one.
+- 43 decryption attempts by people without access were refused by the Zama SDK.
+- None of the 22 encrypted amounts appears in clear in any of the 41 transactions. The public 500 does, which shows the search works.
 - 10 comparable payments (paid at once, held, over a cap) used exactly the same execution gas.
+- With a stolen agent key, an amount split into three pieces was still [held at the third](https://testnet.bscscan.com/tx/0x0e9dfac8116cb6a49283be8eea415783c9db44c997a4dd13159453c8f053e93b), and the owner took it back.
+- With a stolen agent key, two guesses above the cap locked the agent out until the owner unlocked it.
 
 Anyone can check the transactions, the gas and the access lists. The decrypted numbers need the right key, so for those you rely on our record.
 
 What this run did not cover:
 
-- The 39 refusals came from the Zama SDK after it checked the on-chain access list. Sending requests straight to the decryption service has not been tried.
-- The first nine payments ran through the agent program's full unattended flow, started by our end-to-end script. The last three called its payment function one at a time. Starting the agent program on its own with real bills has not been tried.
+- The 43 refusals came from the Zama SDK after it checked the on-chain access list. Sending requests straight to the decryption service has not been tried.
+- The first nine payments ran through the agent program's full unattended flow, started by our end-to-end script. The other payments called its payment function one at a time. Starting the agent program on its own with real bills has not been tried.
 - Pausing, replacing the agent or auditor, and paying more than the balance were tested locally only.
 
-### Second run, with the current contract
+### Other tests on testnet
 
-The current contract went through the same run and more on 25 December 2026 (UTC). The record is [evidence/bsc-testnet-2.json](evidence/bsc-testnet-2.json):
-
-- [Deployed](https://testnet.bscscan.com/tx/0xf28e28e2954c5fe5d7f438a10f9363db6121fa8260c85cbdf86fc0d5ef4719d2) from the source in this repository. All 41 transactions succeeded, all 104 checks matched, and 43 decryption attempts without access were refused.
-- With a stolen agent key, an amount split into three pieces was still held at the third, and the owner took it back.
-- With a stolen agent key, two guesses above the cap locked the agent out until the owner unlocked it.
-- None of the encrypted amounts appears in clear in any transaction.
-
-The owner page was also used from start to finish on this contract, with a test wallet standing in for MetaMask: open an account, limits, money, a payment of 40 held, said no, 40 back. MetaMask itself has not been tried.
+- **A real AI and a false bill**, 24 and 25 December 2026, on our second contract: Claude got two bills and sent the money for both. The 4.80 went through. The 38.40, for work nobody ordered, was held, and the owner took it back. Record: [evidence/fooled-agent.json](evidence/fooled-agent.json).
+- **A real AI on the current contract**, 29 December 2026: Claude, in Claude Code, paid a bill of 1.20 with the [payment tools](#connect-your-ai) from a fresh copy of this code, shortly before we published it ([transaction](https://testnet.bscscan.com/tx/0x6ccd21a98e93a19e29be30463b71ae8718741c75074127f1747face46facd6fe)). The same bill a second time was not paid. There is no record file for this one.
+- **The owner page** was used from start to finish on the current contract, with a test wallet standing in for MetaMask: open an account, limits, money, a payment of 40 held, said no, 40 back. MetaMask itself has not been tried.
+- **The first contract**, [`0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f`](https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f), went through an earlier version of the run above on 22 December 2026: 30 transactions, 92 checks, 39 refusals. Record: [evidence/bsc-testnet.json](evidence/bsc-testnet.json). Its source is [verified on Sourcify](https://repo.sourcify.dev/97/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f).
 
 ## Run the tests
 
-You need Node.js and npm. We ran everything on Node 26.15.1 with npm 11.21.3. `package.json` asks for Node 22.23.4 or newer; we have not tried other versions.
+You need Node.js and npm. `package.json` asks for Node 22.23.4 or newer. We work on Node 26.15.1 with npm 11.21.3, and GitHub runs the checks on 22.23.4. We have not tried other versions.
 
 ```sh
 npm install --ignore-scripts
@@ -123,7 +125,7 @@ npm test
 ```
 
 - `npm test` runs 233 tests in a few minutes: 107 for the contracts, on a local simulated chain; 30 for the AI approver, with made-up model replies; 93 for the payment program and the tools for AI agents, with a fake node and wallet; 2 for the lock files; and 1 for the record of the deployed contract. No keys or settings file are needed. The first run may need internet access to download the Solidity compiler.
-- The local chain **simulates** encryption. The testnet run above is the one that uses real encryption.
+- The local chain **simulates** encryption. The testnet runs above are the ones that use real encryption.
 - The install worked in a fresh copy of this repository. The tests also pass in a copy that has nothing compiled yet.
 - `npm install` lists 13 high-severity warnings. They come from the Hardhat development tools. The website has none. Do not run the `npm audit fix --force` that npm suggests: it replaces Hardhat 3 with version 2, which does not fit this project.
 - **To try somebody else's pull request, use a fresh copy without `.env`**, best on another computer or a virtual machine. Installing and testing it runs their code.
@@ -137,7 +139,7 @@ npm test
 npm run build
 ```
 
-That runs 128 more tests and writes the site to `web/dist`.
+That runs 129 more tests and writes the site to `web/dist`.
 
 Other commands we ran:
 
@@ -179,7 +181,7 @@ Before you start:
 
 - **Keep the owner's key away from the agent.** The limits and the veto protect you only while the agent cannot reach that key. Best is another computer, with only `BSC_TESTNET_RPC_URL` and `AGENT_PRIVATE_KEY` in its `.env`. On the same computer, put those two in `agent.env` and set `DOTENV_CONFIG_PATH=agent.env` before you start the program; that keeps the key out of the program, not away from someone who can read your files. The program stops if it finds `OWNER_PRIVATE_KEY`, or if the agent wallet is the owner of the account.
 - The program reads the address and the interface of the contract from `ignition/deployments/chain-97`. This repository has them for our contract. `npm run clean` deletes them, and `git restore ignition` brings them back. **If you deployed a contract of your own, copy that folder** from the computer that deployed, with its `artifacts`. It holds no key. Do not deploy on the agent's computer, and never bring the owner's key. In a copy with your own contract, `test/deployment.ts` fails: it compares the record with our website.
-- It needs an account that is already open and funded, with the vendor on its list. You give it the account number as an argument. There is no ready-made setup script for your own wallets yet; the calls are in `scripts/run-bsc-testnet.ts`.
+- It needs an account that is already open and funded, with the vendor on its list. You give it the account number as an argument. The [owner page](https://bicheng-ai.github.io/nopeek/owner.html) does all of that for an account on our contract. For a contract of your own there is no setup program yet; the calls are in `scripts/run-bsc-testnet.ts`.
 - The agent wallet must stay at 0.02 tBNB or more. Below that, the program stops. It signs for 1.2 times the gas the node estimates, and refuses an estimate above 10,000,000.
 - **Keep your own bills out of git.** The lists in `scripts/` are public examples that pay our test vendor. Put yours in a folder named `private/`, which git leaves out, and run `node scripts/agent-pay.ts <accountId> private/bills.json`.
 - A bill list names its contract and account, as [`scripts/bills.json`](scripts/bills.json) does: `{ "contract": …, "accountId": …, "bills": […] }`. A list for another contract or account, or one that names none, is not paid.
@@ -203,7 +205,7 @@ Before you start:
 
 The AI approver (`node scripts/agent-ai.ts <accountId>`) adds a step before paying. It needs `ANTHROPIC_API_KEY` in a file named `ai.env`:
 
-- It reads your `purchases.json` and `inbox.json` from `private/` and stops without that folder. `--sample` pays from the public lists in `scripts/` instead. `--decide-only` asks the model and pays nothing; without `private/` it uses the public lists.
+- It reads your `purchases.json` and `inbox.json` from `private/` and stops without that folder. `--sample` takes the public lists in `scripts/` instead. Those name an account on our first contract, so with the current contract it stops and pays nothing. `--decide-only` asks the model and pays nothing; without `private/` it uses the public lists.
 - The program matches each bill to a purchase in `purchases.json`: the item text, the vendor and the amount must be exactly the ones in it. The model then reads each bill that is left, one at a time, and can only say no, for example because the note says the order was cancelled. So a model that has been fooled can only pay for what you ordered, at the price you agreed.
 - A bill that is not paid stops only itself. The program lists it as NOT PAID with the reason, ends with exit code 1, and still pays the others. A second bill for a purchase that is already paid is only mentioned.
 - Nothing here checks that the goods arrived: list a purchase only when it may be paid.
@@ -236,14 +238,14 @@ A new contract does not know the old payments, so an old list would be paid agai
 | `test/lockfiles.ts`                             | 2 tests: every package comes from the npm registry, under its own name                                                                                                                                                                                                       |
 | `test/deployment.ts`                            | 1 test: the repository carries the address and the interface of the contract that the website uses                                                                                                                                                                           |
 | `scripts/agent-pay.ts`                          | The agent's payment program                                                                                                                                                                                                                                                  |
-| `scripts/agent-ai.ts`                           | An AI approver that can stop a bill before it is paid. **Tested with made-up replies only: it has not run with a real model yet**, and the testnet run did not use it                                                                                                        |
+| `scripts/agent-ai.ts`                           | An AI approver that can stop a bill before it is paid. **Tested with made-up replies only: it has not run with a real model yet**, and the testnet runs did not use it                                                                                                       |
 | `scripts/mcp.ts`                                | Payment tools for any AI agent that speaks MCP: pay a bill, see what became of it, release what is due                                                                                                                                                                       |
 | `scripts/fooled-agent.ts`                       | Gives a real AI a false bill on testnet and records what happens                                                                                                                                                                                                             |
 | `scripts/setup-desk.ts`, `scripts/guest-try.ts` | Set up the demo desk; one complete visit to it                                                                                                                                                                                                                               |
-| `scripts/run-bsc-testnet.ts`                    | Our end-to-end testnet run. It sends transactions and overwrites the evidence file. It only works with our five test wallets, whose addresses are fixed in the script                                                                                                        |
+| `scripts/run-bsc-testnet.ts`                    | Our end-to-end testnet run. It sends transactions and overwrites `evidence/bsc-testnet.json`. It only works with our five test wallets, whose addresses are fixed in the script                                                                                              |
 | `ignition/modules/`                             | Deployment                                                                                                                                                                                                                                                                   |
-| `evidence/bsc-testnet.json`                     | Record of the testnet run                                                                                                                                                                                                                                                    |
-| `evidence/bsc-testnet-2.json`                   | Record of the second testnet run, with the current contract                                                                                                                                                                                                                  |
+| `evidence/bsc-testnet.json`                     | Record of the first testnet run, with our first contract                                                                                                                                                                                                                     |
+| `evidence/bsc-testnet-2.json`                   | Record of the testnet run with the current contract                                                                                                                                                                                                                          |
 | `evidence/fooled-agent.json`                    | A real AI (Claude) sent 38.40 for work nobody ordered. The contract held it and the owner took it back                                                                                                                                                                       |
 | `evidence/guest-desk.json`                      | Record of setting up the demo desk                                                                                                                                                                                                                                           |
 | `docs/`                                         | [Architecture](docs/ARCHITECTURE.md), [privacy](docs/PRIVACY.md)                                                                                                                                                                                                             |
@@ -256,7 +258,7 @@ A new contract does not know the old payments, so an old list would be paid agai
 - **The limits are not firm secrets from the agent, the vendor or the auditor.** They limit spending; do not count on them staying unknown.
 - **Access cannot be taken back.** Once someone can decrypt a value, they always can, and they can pass it on.
 - **Sharing totals reveals more than the totals.** An auditor can subtract and work out some payments you did not share.
-- **A short waiting time is weak protection.** The owner has to notice and veto in time, and there is no notification yet.
+- **A short waiting time is weak protection.** The owner has to notice and veto in time. The owner page can send a notice only while it is open in a browser; nothing reaches you when it is closed.
 - **Whoever controls the token controls the money.** A token that turned hostile could give the money of all accounts to somebody else. A token that takes a fee and reports less than it took cannot be used.
 - **"Released" does not prove that the vendor was paid.** If the token moves less than asked, for example because a balance is frozen, the rest goes back to the budget. The vendor should check what it received.
 - **All accounts share one pool of tokens.** If the issuer acts against another account, your money can be hit.

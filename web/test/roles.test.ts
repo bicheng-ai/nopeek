@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { BUDGET, ROLES, digits, share, sight, type Role } from '../src/eyes/roles.ts';
 import record from '../src/record.json' with { type: 'json' };
 
-const evidence = JSON.parse(readFileSync(new URL('../../evidence/bsc-testnet.json', import.meta.url), 'utf8')) as {
+const evidence = JSON.parse(readFileSync(new URL('../../evidence/bsc-testnet-2.json', import.meta.url), 'utf8')) as {
   checks: { what: string; got: unknown; ok: boolean }[];
   refusals: { who: string; what: string }[];
 };

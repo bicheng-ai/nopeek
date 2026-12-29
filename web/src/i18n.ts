@@ -44,8 +44,8 @@ const en = {
     rec: [
       '1.00, paid at once',
       '3.21, paid at once',
-      '20.25, over 10, held for at least 90 seconds, released after 147',
-      '30.33, held, vetoed by the owner after 3 seconds, returned to the budget',
+      '20.25, over 10, held for at least 90 seconds, released after 188',
+      '30.33, held, vetoed by the owner after 2 seconds, returned to the budget',
       '60.00, over the 50 limit per payment: 0 was transferred and the transaction still succeeded',
     ],
   },
@@ -481,8 +481,8 @@ const zh: typeof en = {
     rec: [
       '1.00，立刻到账',
       '3.21，立刻到账',
-      '20.25，超过 10，至少扣住 90 秒，147 秒后放行',
-      '30.33，扣住，3 秒后被主人否决，回到预算',
+      '20.25，超过 10，至少扣住 90 秒，188 秒后放行',
+      '30.33，扣住，2 秒后被主人否决，回到预算',
       '60.00，超过单笔上限 50：实际转出 0，交易照样成功',
     ],
   },

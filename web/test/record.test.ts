@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { buildRecord } from '../scripts/build-record.mjs';
 
-const evidence = JSON.parse(readFileSync(new URL('../../evidence/bsc-testnet.json', import.meta.url), 'utf8'));
+const evidence = JSON.parse(readFileSync(new URL('../../evidence/bsc-testnet-2.json', import.meta.url), 'utf8'));
 const record = buildRecord(evidence);
 
 test('every payment has the amount the owner decrypted, its outcome and its links', () => {
@@ -29,15 +29,15 @@ test('every payment has the amount the owner decrypted, its outcome and its link
 
 test('the closing transaction is the one that released or vetoed that payment', () => {
   const closedBy = (i: number) => record.payments[i]!.closeTx.slice(0, 10);
-  assert.equal(closedBy(3), '0x62567e8d'); // the veto
-  assert.equal(closedBy(2), '0x81378447'); // releaseMany([0, 1, 2, 4, 5, 6, 7, 8])
-  assert.equal(closedBy(9), '0x22ed0dc4'); // releaseMany([9])
-  assert.equal(closedBy(11), '0xd51a3d6a'); // released by the outsider
+  assert.equal(closedBy(3), '0xad7f49b4'); // the veto
+  assert.equal(closedBy(2), '0xe5a92224'); // releaseMany([0, 1, 2, 4, 5, 6, 7, 8])
+  assert.equal(closedBy(9), '0x28005913'); // releaseMany([9])
+  assert.equal(closedBy(11), '0x195e5b88'); // released by the outsider
 });
 
 test('funding, limits, auditor and counts come from the evidence', () => {
   assert.equal(record.funded.amount, '300123457');
-  assert.equal(record.funded.tx.slice(0, 10), '0x93f09f69');
+  assert.equal(record.funded.tx.slice(0, 10), '0xe047674b');
   assert.deepEqual(record.limits, {
     perPayment: '50000000',
     perPeriod: '100000000',
@@ -46,7 +46,7 @@ test('funding, limits, auditor and counts come from the evidence', () => {
     holdSeconds: 90,
   });
   assert.deepEqual(record.auditor.payments, [1, 2]);
-  assert.deepEqual(record.counts, { transactions: 30, checks: 92, refusals: 39, outsiderRefusals: 26 });
+  assert.deepEqual(record.counts, { transactions: 41, checks: 104, refusals: 43, outsiderRefusals: 26 });
 });
 
 test('refuses evidence that is incomplete or failed instead of writing a half-true record', () => {
@@ -59,6 +59,11 @@ test('refuses evidence that is incomplete or failed instead of writing a half-tr
   assert.throws(broken((e) => (e.checks[29].ok = false)));
   assert.throws(broken((e) => e.checks.splice(29, 1))); // no decrypted amount for payment 0
   assert.throws(broken((e) => e.transactions.splice(14, 1))); // no veto transaction for payment 3
+});
+
+test('the page shows the contract that visitors use, not an older one', () => {
+  const desk = JSON.parse(readFileSync(new URL('../src/desk.json', import.meta.url), 'utf8'));
+  assert.equal(record.agentBudget, desk.agentBudget);
 });
 
 test('the written record is up to date and holds no local path or e-mail', () => {

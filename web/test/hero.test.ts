@@ -57,7 +57,7 @@ test('the replay uses the recorded payments and limits', () => {
 });
 
 test('the spoken record gives the times of the run', () => {
-  const evidence = JSON.parse(readFileSync(new URL('../../evidence/bsc-testnet.json', import.meta.url), 'utf8')) as {
+  const evidence = JSON.parse(readFileSync(new URL('../../evidence/bsc-testnet-2.json', import.meta.url), 'utf8')) as {
     transactions: { step: string; tx: string }[];
   };
   const at = (tx: string) =>

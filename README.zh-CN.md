@@ -19,6 +19,8 @@ AI 代理开始自己花钱买数据、API 和服务。把钱包交给它，有�
 
 NoPeek 给代理设限额，同时让金额和限额保持加密。背后的合约名叫 `AgentBudget`。
 
+**为什么限额要保密，为什么要用全同态加密。** 扣住门槛如果公开，偷到代理密钥的人看一眼，每笔都压在门槛以下，就没有一笔会停下来等主人。所以合约必须拿每笔付款去比对它自己也读不到的数字。全同态加密做得到：Zama 的协议能在加密状态下比较、相加、相减。
+
 ## 怎么运作
 
 1. 主人为代理开一个账户，列出它可以付款的收款方。
@@ -26,7 +28,10 @@ NoPeek 给代理设限额，同时让金额和限额保持加密。背后的合�
 3. 主人可以设三道加密限额。先设好再拨款，没设的限额什么也挡不住：
    - 单笔最多付多少；
    - 一期之内总共最多付多少；
-   - 扣住门槛：超过它的付款先等一段时间，收款方才拿得到。
+   - 扣住门槛：超过它的付款先等一段时间，收款方才拿得到。可以每笔单独算，也可以把一段时间内（例如一天）出去的钱加起来算。
+
+   另外还有一道同样加密的[拒绝次数上限](docs/ARCHITECTURE.md#the-refusal-limit)（英文）：被拒的付款到了这个次数，代理再付什么都不会通过，要主人解锁。它让人没办法一直试金额来找出限额。
+
 4. 代理付款。合约不用解密，就能拿加密金额和加密的余额、限额比较。
    - **超过余额、单笔上限或每期上限：** 交易照样成功，但实际转出 0。如果让交易失败，就等于告诉外人这笔超过了余额或限额。
    - **没超过扣住门槛：** 收款方立刻收到。
@@ -63,59 +68,56 @@ NoPeek 给代理设限额，同时让金额和限额保持加密。背后的合�
 
 ## 测试网证据
 
-合约已部署在 BSC 测试网（链 ID 97），并在 2026 年 12 月 22 日（UTC）从头到尾跑过一次。**那次用的是第一版。** 网站现在用的是 2026 年 12 月 25 日部署的新版：[改了什么](docs/ARCHITECTURE.md#the-deployed-versions)（英文）。
+合约已部署在 BSC 测试网（链 ID 97），并在 2026 年 12 月 25 日（UTC）从头到尾跑过一次。网站用的是同一份合约，也是我们部署的第三版：[改了什么](docs/ARCHITECTURE.md#the-deployed-versions)（英文）。
 
-- 第一版合约，这次运行用的：[`0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f`](https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f)，源代码[已在 Sourcify 上公开验证](https://repo.sourcify.dev/97/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f)
-- 现在的合约，网站在用：[`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF)。源代码还没有在浏览器上公开验证
-- 体验柜台，让访客不用钱包就能付款：[`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed)。源代码还没有在浏览器上公开验证
+- 合约：[`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF)。源代码还没有在区块浏览器上公开验证
+- 体验柜台，让访客不用钱包就能付款：[`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed)。源代码还没有在区块浏览器上公开验证
 - 代币：Zama 的测试代币 cUSDCMock，[`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78)
 
-下面的金额是我们特意公开的测试数据。在浏览器上，除了换入那一笔，金额都是加密的。
+下面的金额是我们特意公开的测试数据。在区块浏览器上，除了换入那一笔，金额都是加密的。
 
 | 步骤                                | 金额             | 交易                                                                                                             |
 | ----------------------------------- | ---------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 部署合约                            | 无               | [0x049e4384…](https://testnet.bscscan.com/tx/0x049e43840aba5b3afb9e8f935fe4dfb42fb9bac0e8e97d3354dba1993f7de166) |
-| 把测试 USDC 换成加密代币            | 500，**公开**    | [0x903f2db4…](https://testnet.bscscan.com/tx/0x903f2db41bdad282777ef4257c55a704cd61d00224f2fd749697aa76b3a5cab1) |
-| 主人拨预算                          | 300.123457       | [0x93f09f69…](https://testnet.bscscan.com/tx/0x93f09f698eb473ae0ac56a018d83894062045f8585aaa237ec75c4adb759c734) |
-| 代理付款，没超过门槛：立刻到账      | 3.210001         | [0x40399e38…](https://testnet.bscscan.com/tx/0x40399e38416972ac188513fdd88652fd5065f2fbfb77686782dcdca510fe832d) |
-| 代理付款，超过门槛：先扣住          | 20.250003        | [0xab8863b3…](https://testnet.bscscan.com/tx/0xab8863b3289a9fa1103b094b3342f57abc8959e21818531f9a4786d0ac612bed) |
-| 代理付款，超过门槛：先扣住          | 30.330007        | [0x330ebae3…](https://testnet.bscscan.com/tx/0x330ebae317c25edc9be115207a325b99ed7456063be4ee85e3a37d490f28bba1) |
-| 主人否决这笔 30.330007              | 30.330007 回预算 | [0x62567e8d…](https://testnet.bscscan.com/tx/0x62567e8d02387c6eb8d29e8a2489d5a73c209097a54b9db4c941122dfbad2312) |
-| 代理想付 60.000011，超过单笔上限 50 | 实际转出 0       | [0x2cdc4414…](https://testnet.bscscan.com/tx/0x2cdc4414aa4ac5db6d9a7d9a35f2a0fc02b98cf26846df922243dcde7f3204b0) |
-| 代理一次放行其余 8 笔               | 加密             | [0x81378447…](https://testnet.bscscan.com/tx/0x81378447f69095afbf90ceb13c3c91aa36a77e8d05b5a0eecd3ac4f5c59e12da) |
-| 主人把两笔付款分享给审计方          | 无               | [0xe35c8880…](https://testnet.bscscan.com/tx/0xe35c88804cd953e2cd81169af7473b5299b348a906f193748bfcf2ce764f34ba) |
-| 主人分享总额快照                    | 无               | [0xd87de400…](https://testnet.bscscan.com/tx/0xd87de40039be2946104083942ddd45fe8a8a22bada04f7796cf587874fa2b1ae) |
+| 部署合约                            | 无               | [0xf28e28e2…](https://testnet.bscscan.com/tx/0xf28e28e2954c5fe5d7f438a10f9363db6121fa8260c85cbdf86fc0d5ef4719d2) |
+| 把测试 USDC 换成加密代币            | 500，**公开**    | [0xd7be377a…](https://testnet.bscscan.com/tx/0xd7be377acfe2df5d7670c5c5c72a0f73103987f9fc5a419e83dee0c07caebe69) |
+| 主人拨预算                          | 300.123457       | [0xe047674b…](https://testnet.bscscan.com/tx/0xe047674b67463396ec778041c001413b62700143b238a49bfc7b0d0418baa1a0) |
+| 代理付款，没超过门槛：立刻到账      | 3.210001         | [0x1f99a357…](https://testnet.bscscan.com/tx/0x1f99a357542b087aedc64a5650d58d7a6b9b434e701f9773c6d6f53aea4e9da9) |
+| 代理付款，超过门槛：先扣住          | 20.250003        | [0xc44c76ec…](https://testnet.bscscan.com/tx/0xc44c76ecd1f678c893033793d61782b0869523728dc79c629b19e03970b2c395) |
+| 代理付款，超过门槛：先扣住          | 30.330007        | [0x39aac73a…](https://testnet.bscscan.com/tx/0x39aac73adbbdf7ed929bb78628f01acf23f1979bbd72aed0f606846ea0c3d529) |
+| 主人否决这笔 30.330007              | 30.330007 回预算 | [0xad7f49b4…](https://testnet.bscscan.com/tx/0xad7f49b49f046a30f44e9d794c98e9eeda50521b91f353f37368504de24f8f3d) |
+| 代理想付 60.000011，超过单笔上限 50 | 实际转出 0       | [0x9a1dd9ff…](https://testnet.bscscan.com/tx/0x9a1dd9ff30e3c9878eea1a0ff7131bfe3b8b59132bde1fb6b832d28ea2002080) |
+| 代理一次放行其余 8 笔               | 加密             | [0xe5a92224…](https://testnet.bscscan.com/tx/0xe5a9222421e145b4993e74764ac373777356a53a4d11ca8d06deeb6d1723dcb9) |
+| 主人把两笔付款分享给审计方          | 无               | [0xa611bec2…](https://testnet.bscscan.com/tx/0xa611bec213b60b05865888e13baf1aae96a8a9d4283d593a5c81b24d67dad060) |
+| 主人分享总额快照                    | 无               | [0xaa9db6f4…](https://testnet.bscscan.com/tx/0xaa9db6f4d0eec05d11d67d77abd95baee8cfae8c7d8db138372affb0aa5cf8f3) |
 
-完整记录（[evidence/bsc-testnet.json](evidence/bsc-testnet.json)）显示：
+完整记录（[evidence/bsc-testnet-2.json](evidence/bsc-testnet-2.json)）显示：
 
-- 30 笔交易全部成功，包括实际转出 0 的付款。
-- 92 项检查都符合预期，其中 75 项是把解密出来的数字和预期数字比对。
-- 没有权限的人尝试解密 39 次，全部被 Zama SDK 拒绝。
-- 17 个加密金额，在 30 笔交易里都找不到明文。公开的 500 找得到，说明这个查找方法有效。
+- 41 笔交易全部成功，包括实际转出 0 的付款。
+- 104 项检查都符合预期，其中 86 项是把解密出来的数字和预期数字比对。
+- 没有权限的人尝试解密 43 次，全部被 Zama SDK 拒绝。
+- 22 个加密金额，在 41 笔交易里都找不到明文。公开的 500 找得到，说明这个查找方法有效。
 - 10 笔可以互相比较的付款（立刻到账、被扣住、超过上限），执行所用的 gas 完全相同。
+- 用偷来的代理密钥把一笔钱拆成三笔，[第三笔照样被扣住](https://testnet.bscscan.com/tx/0x0e9dfac8116cb6a49283be8eea415783c9db44c997a4dd13159453c8f053e93b)，主人拿了回来。
+- 用偷来的代理密钥猜上限，猜错两次就被锁住，要主人解锁。
 
 交易、gas 和权限名单，任何人都能自己核对。解密出来的数字要有对应的密钥才看得到，这部分只能参考我们的记录。
 
 这次没有覆盖的部分：
 
-- 39 次拒绝，都是 Zama SDK 查过链上权限名单后挡下的。绕过 SDK 直接向解密服务发请求，还没试过。
-- 前 9 笔付款跑的是代理程序的完整无人值守流程，由我们的全程测试脚本启动。后 3 笔是逐笔调用它的付款函数。单独启动代理程序去付真实账单，还没试过。
+- 43 次拒绝，都是 Zama SDK 查过链上权限名单后挡下的。绕过 SDK 直接向解密服务发请求，还没试过。
+- 前 9 笔付款跑的是代理程序的完整无人值守流程，由我们的全程测试脚本启动。其余的是逐笔调用它的付款函数。单独启动代理程序去付真实账单，还没试过。
 - 暂停、更换代理或审计方、付款超过余额，只在本地测试过。
 
-### 第二次运行，用现在的合约
+### 测试网上的其他测试
 
-现在的合约在 2026 年 12 月 25 日（UTC）跑过同样的流程，还多测了几项。记录在 [evidence/bsc-testnet-2.json](evidence/bsc-testnet-2.json)：
-
-- [部署](https://testnet.bscscan.com/tx/0xf28e28e2954c5fe5d7f438a10f9363db6121fa8260c85cbdf86fc0d5ef4719d2)用的就是这里的源码。41 笔交易全部成功，104 项检查全部相符，43 次没有权限的解密都被拒绝。
-- 用偷来的代理密钥把一笔钱拆成三笔，第三笔照样被扣住，主人拿了回来。
-- 用偷来的代理密钥猜上限，猜错两次就被锁住，要主人解锁。
-- 任何一笔交易里都找不到加密金额的明文。
-
-主人页面也在这个合约上从头到尾用过一次，用测试钱包代替 MetaMask：开账户、设限额、给钱、40 被扣住、说不、40 回来。MetaMask 本身还没试过。
+- **真的 AI 遇到假账单**，2026 年 12 月 24 日到 25 日，用的是第二版合约：Claude 收到两张账单，两张的钱都送出去了。4.80 到账。38.40 那张没人订过，被扣住，主人拿了回来。记录：[evidence/fooled-agent.json](evidence/fooled-agent.json)。
+- **真的 AI 用现在的合约付款**，2026 年 12 月 29 日：用一份全新的代码副本（当时还没公开发布），把[付款工具](#接上你的-ai)接到 Claude Code，Claude 付了一张 1.20 的账单（[交易](https://testnet.bscscan.com/tx/0x6ccd21a98e93a19e29be30463b71ae8718741c75074127f1747face46facd6fe)）。同一张账单再来一次，没有付。这一次没有记录文件。
+- **主人页面**在现在的合约上从头到尾用过一次，用测试钱包代替 MetaMask：开账户、设限额、给钱、40 被扣住、说不、40 回来。MetaMask 本身还没试过。
+- **第一版合约** [`0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f`](https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f) 在 2026 年 12 月 22 日跑过上面流程的早期版本：30 笔交易、92 项检查、39 次拒绝。记录：[evidence/bsc-testnet.json](evidence/bsc-testnet.json)。源代码[已在 Sourcify 上公开验证](https://repo.sourcify.dev/97/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f)。
 
 ## 运行测试
 
-需要 Node.js 和 npm。我们用的是 Node 26.15.1 和 npm 11.21.3。`package.json` 要求 Node 22.23.4 或更新，其他版本还没试过。
+需要 Node.js 和 npm。`package.json` 要求 Node 22.23.4 或更新。我们平时用 Node 26.15.1 和 npm 11.21.3，GitHub 上的检查用 22.23.4，其他版本还没试过。
 
 ```sh
 npm install --ignore-scripts
@@ -137,7 +139,7 @@ npm test
 npm run build
 ```
 
-这会再跑 128 项测试，并把网站输出到 `web/dist`。
+这会再跑 129 项测试，并把网站输出到 `web/dist`。
 
 另外跑过的命令：
 
@@ -179,7 +181,7 @@ npx hardhat test --build-profile production     # 同样 233 项测试，和测�
 
 - **主人的密钥不要放在代理碰得到的地方。** 代理拿不到这把密钥，限额和否决才保护得了你。最好用另一台电脑，它的 `.env` 里只写 `BSC_TESTNET_RPC_URL` 和 `AGENT_PRIVATE_KEY`。如果在同一台电脑，就把这两项写进 `agent.env`，启动前先设 `DOTENV_CONFIG_PATH=agent.env`；这样程序里没有主人的密钥，但防不了能读到你文件的人。程序一发现 `OWNER_PRIVATE_KEY`，或代理钱包就是账户的主人，就会停下。
 - 程序从 `ignition/deployments/chain-97` 读合约的地址和接口。这个仓库里已经有我们那份合约的。`npm run clean` 会删掉它们，用 `git restore ignition` 可以恢复。**如果你部署了自己的合约，要从部署的那台电脑把这个文件夹复制过来**，包括里面的 `artifacts`。里面没有密钥。不要在代理的电脑上部署，也绝不要把主人的密钥带过去。换成自己的合约以后，`test/deployment.ts` 会不通过：它拿这份记录和我们的网站比对。
-- 要先有一个已经开好、拨了预算的账户，收款方也要在名单上。运行时把账户编号当作参数传进去。目前没有给你自己钱包用的现成设置脚本，要调用哪些函数可以看 `scripts/run-bsc-testnet.ts`。
+- 要先有一个已经开好、拨了预算的账户，收款方也要在名单上。运行时把账户编号当作参数传进去。在我们的合约上开账户，这些都可以在[主人页面](https://bicheng-ai.github.io/nopeek/owner.html?lang=zh)完成。你自己部署的合约目前没有现成的设置程序，要调用哪些函数可以看 `scripts/run-bsc-testnet.ts`。
 - 代理钱包要一直保持在 0.02 tBNB 或以上，低于这个数程序就会停止。程序按节点估计的 gas 乘 1.2 签名，估计超过 10,000,000 就拒绝。
 - **不要把自己的账单提交到 git。** `scripts/` 里的清单是公开的示例，付给我们的测试收款方。你自己的请放进名为 `private/` 的文件夹（git 会排除它），再运行 `node scripts/agent-pay.ts <accountId> private/bills.json`。
 - 账单清单要写明合约和账户，格式和 [`scripts/bills.json`](scripts/bills.json) 一样：`{ "contract": …, "accountId": …, "bills": […] }`。写的是别的合约或账户，或根本没写，就不付。
@@ -189,7 +191,7 @@ npx hardhat test --build-profile production     # 同样 233 项测试，和测�
 - 清单里只要有一个收款方不在白名单，就一笔都不付，也不放行。
 - 程序先放行之前已经到期的付款，再付新账单。如果有一笔新付款失败，例如代币封锁了那个收款方，程序会停在那里，后面的账单不付；刚付出去的，下一次运行会放行。再次运行之前，先把失败的账单拿掉。已经付过的会自动跳过。
 - 清单只在开始时读一次，运行中途修改没有用。要停下来，请在合约里暂停账户，或直接关掉程序。
-- **不要删除 `evidence/ai-sent/`。** 程序把送出过的账单记在那里，连同交易哈希和 nonce。记过却不在链上的账单不会再送：程序会警告，照付其他账单，并以退出码 1 收尾。就算浏览器上什么都没有，那笔付款之后仍可能到账，所以不要换新备注再付，否则两笔都可能付出去。什么情况下可以删除记录，警告里有写。
+- **不要删除 `evidence/ai-sent/`。** 程序把送出过的账单记在那里，连同交易哈希和 nonce。记过却不在链上的账单不会再送：程序会警告，照付其他账单，并以退出码 1 收尾。就算区块浏览器上什么都没有，那笔付款之后仍可能到账，所以不要换新备注再付，否则两笔都可能付出去。什么情况下可以删除记录，警告里有写。
 - 一把代理密钥只在一个文件夹里使用。另一份副本不知道这边刚送出了什么，可能把同一张账单再付一次。要搬家，请连 `evidence/ai-sent/` 一起搬。
 - 同一个文件夹里的两个程序，靠 `evidence/ai-sent/<钱包地址>.lock` 这个文件轮流送出。程序中途崩溃可能留下它，之后就什么都送不出去。请先确认没有付款程序在运行，再只删这一个文件。
 - 程序只相信你给它的那一个节点。说谎的节点可以隐瞒付款、谎称账单付过了，也可以让付过的账单看起来是 0。觉得不对劲，就换一个节点核对。
@@ -203,7 +205,7 @@ npx hardhat test --build-profile production     # 同样 233 项测试，和测�
 
 AI 审批程序（`node scripts/agent-ai.ts <accountId>`）在付款前多一步。它需要把 `ANTHROPIC_API_KEY` 写进名为 `ai.env` 的文件：
 
-- 它从 `private/` 读你的 `purchases.json` 和 `inbox.json`，没有这个文件夹就停下。加上 `--sample`，改用 `scripts/` 里的公开清单付款。加上 `--decide-only`，只问模型、不付款；没有 `private/` 时用公开清单。
+- 它从 `private/` 读你的 `purchases.json` 和 `inbox.json`，没有这个文件夹就停下。加上 `--sample`，改用 `scripts/` 里的公开清单。那份清单写的是第一版合约的账户，所以配上现在的合约，程序会停下，一笔都不付。加上 `--decide-only`，只问模型、不付款；没有 `private/` 时用公开清单。
 - 程序先把每张账单和 `purchases.json` 里的采购对上：品名、收款方、金额都要完全一样。对得上的账单，再由模型一张一张看，而且模型只能喊停，例如备注写着订单已取消。所以模型就算被骗，也只能按约定价格付你订过的东西。
 - 不付的账单只挡它自己。程序会标上 NOT PAID、写出原因，以退出码 1 收尾，其他账单照付。已付过的采购再来一张账单，只会提一下。
 - 这里没有任何东西检查货到了没有：可以付款了，才把采购列进去。
@@ -236,14 +238,14 @@ AI 审批程序（`node scripts/agent-ai.ts <accountId>`）在付款前多一步
 | `test/lockfiles.ts`                             | 2 项测试：每个软件包都来自 npm 官方，而且名字没有被调包                                                                                                                |
 | `test/deployment.ts`                            | 1 项测试：仓库里有网站所用合约的地址和接口                                                                                                                             |
 | `scripts/agent-pay.ts`                          | 代理的付款程序                                                                                                                                                         |
-| `scripts/agent-ai.ts`                           | AI 审批程序，付款前能把账单拦下来。**只用假的回复测过，还没有用真的模型跑过**，测试网那次运行也没有用到它                                                              |
+| `scripts/agent-ai.ts`                           | AI 审批程序，付款前能把账单拦下来。**只用假的回复测过，还没有用真的模型跑过**，测试网的几次运行也没有用到它                                                            |
 | `scripts/mcp.ts`                                | 给任何支持 MCP 的 AI 代理用的付款工具：付账单、查结果、放行到期的付款                                                                                                  |
 | `scripts/fooled-agent.ts`                       | 在测试网把一张假账单交给真的 AI，记录结果                                                                                                                              |
 | `scripts/setup-desk.ts`、`scripts/guest-try.ts` | 搭建体验柜台；完整体验一次                                                                                                                                             |
-| `scripts/run-bsc-testnet.ts`                    | 我们的测试网全程脚本。它会发送交易，并覆盖证据文件。脚本写死了我们五个测试钱包的地址，只能搭配它们使用                                                                 |
+| `scripts/run-bsc-testnet.ts`                    | 我们的测试网全程脚本。它会发送交易，并覆盖 `evidence/bsc-testnet.json`。脚本写死了我们五个测试钱包的地址，只能搭配它们使用                                             |
 | `ignition/modules/`                             | 部署                                                                                                                                                                   |
-| `evidence/bsc-testnet.json`                     | 测试网运行记录                                                                                                                                                         |
-| `evidence/bsc-testnet-2.json`                   | 第二次测试网运行记录，用的是现在的合约                                                                                                                                 |
+| `evidence/bsc-testnet.json`                     | 第一次测试网运行记录，用的是第一版合约                                                                                                                                 |
+| `evidence/bsc-testnet-2.json`                   | 现在的合约的测试网运行记录                                                                                                                                             |
 | `evidence/fooled-agent.json`                    | 真的 AI（Claude）为没人订过的东西付了 38.40。合约扣住了，主人拿了回来                                                                                                  |
 | `evidence/guest-desk.json`                      | 搭建体验柜台的记录                                                                                                                                                     |
 | `docs/`                                         | [架构](docs/ARCHITECTURE.md)、[隐私](docs/PRIVACY.md)（英文）                                                                                                          |
@@ -256,7 +258,7 @@ AI 审批程序（`node scripts/agent-ai.ts <accountId>`）在付款前多一步
 - **对代理、收款方和审计方来说，限额不是可靠的秘密。** 它们的作用是限制花费，不要指望对方一直不知道。
 - **权限给出去就收不回。** 能解开某个数字的人会一直解得开，也能转给别人。
 - **分享总额，透露的不只是总额。** 审计方用减法就能算出一些你没分享的付款。
-- **等待时间太短，保护就很弱。** 主人要来得及发现并否决，而目前没有通知。
+- **等待时间太短，保护就很弱。** 主人要来得及发现并否决。主人页面只有在浏览器里开着的时候才能通知你，关掉就收不到。
 - **谁控制代币，谁就控制钱。** 代币一旦变成恶意的，可以把所有账户的钱交给别人。转账时抽手续费、又少报金额的代币不能用。
 - **“已放行”不能证明收款方收到了钱。** 如果代币实际转出的比要求的少，例如余额被冻结，剩下的会回到预算。收款方应该核对自己实际收到多少。
 - **所有账户共用一个资金池。** 代币发行方对别的账户采取行动，可能影响到你的钱。

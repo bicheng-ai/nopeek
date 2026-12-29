@@ -2,7 +2,7 @@
 
 NoPeek lets an owner give an AI agent an encrypted budget, limit what it can spend, and stop a large payment before the vendor gets it.
 
-This page explains how the parts fit together. For who can see what, read [PRIVACY.md](PRIVACY.md). It describes [`contracts/AgentBudget.sol`](../contracts/AgentBudget.sol) as it is in this repository. The website uses this version on testnet; the end-to-end run used [the first one](#the-deployed-versions).
+This page explains how the parts fit together. For who can see what, read [PRIVACY.md](PRIVACY.md). It describes [`contracts/AgentBudget.sol`](../contracts/AgentBudget.sol) as it is in this repository. The website and the [end-to-end run](../README.md#testnet-evidence) use this version on testnet; two [earlier ones](#the-deployed-versions) are still on chain.
 
 ## The parts
 
@@ -158,7 +158,7 @@ Every encrypted number has its own access list. The contract adds addresses when
 
 ## Cost
 
-The Zama Protocol limits encrypted work per transaction, measured in HCU: 20,000,000 in total and 5,000,000 in depth. Total HCU and depth were measured for this source on the local chain with our own test token, including that token's work. The gas column is from the second testnet run, with the current contract and Zama's cUSDCMock.
+The Zama Protocol limits encrypted work per transaction, measured in HCU: 20,000,000 in total and 5,000,000 in depth. Total HCU and depth were measured for this source on the local chain with our own test token, including that token's work. The gas column is from the testnet run with the current contract and Zama's cUSDCMock.
 
 | Action                           | Total HCU | Depth     | Gas on BSC testnet |
 | -------------------------------- | --------- | --------- | ------------------ |
@@ -171,7 +171,7 @@ The Zama Protocol limits encrypted work per transaction, measured in HCU: 20,000
 
 Another token can cost more. 8 releases went over the depth limit with other test tokens: at most 5 fitted with OpenZeppelin's freezable token and 6 with two that limit how much one holder may have. Releasing one by one still works.
 
-The payment figure leaves out two special cases that cost more: a vendor's first payment (1,511,330) and the first payment of a new period (1,564,284). Testnet gas comes from one run; see [evidence/bsc-testnet-2.json](../evidence/bsc-testnet-2.json).
+The payment figure is with a hold window and a refusal limit. Without those two, a payment used about 1,477,000, and the first payment of a new period cost more: 1,532,398, or 1,589,290 for the very first payment of the account. With a window, a payment that started both a new window and a new period used 1,699,464, against 1,575,683 for the next one, both without a refusal limit. Testnet gas comes from one run; see [evidence/bsc-testnet-2.json](../evidence/bsc-testnet-2.json).
 
 ## The deployed versions
 
@@ -202,5 +202,5 @@ Before any mainnet use, at least this has to happen:
 2. Get an independent review of the contract.
 3. Decide how to handle a lost or stolen owner key. There is no way to change the owner today.
 4. Get access to a mainnet relayer, the service that passes on encryption and decryption requests. Zama's hosted one [needs an API key](https://docs.zama.org/protocol/sdk/guides/authentication) with every request. Keep that key on a server, never in a web page. Zama's page names Ethereum and Polygon, not BNB Smart Chain; that the same holds there is our assumption.
-5. Estimate the cost: gas × the current gas price. At 0.05 gwei, the price a public mainnet node gave on 24 December 2026, a payment of 1,469,000 gas would cost about 0.00007 BNB, and a single release about 0.00002 BNB. This uses the testnet gas of the earlier version and leaves out what the relayer may charge. We have not measured anything on mainnet.
-6. Give the owner a way to see waiting payments, get a notification, and veto. Today there is none.
+5. Estimate the cost: gas × the current gas price. At 0.05 gwei, the price a public mainnet node gave on 24 December 2026, a payment of 1,723,000 gas would cost about 0.00009 BNB, and a single release about 0.00003 BNB. This uses the testnet gas of the current contract and leaves out what the relayer may charge. We have not measured anything on mainnet.
+6. Reach the owner when a payment waits. The [owner page](../web/owner.html) shows waiting payments and sends the veto, but it can only notify while it is open in a browser. A message that arrives when it is closed needs a service that watches the chain.
