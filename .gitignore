@@ -12,8 +12,14 @@ coverage
 dist
 node_modules
 types
-deployments
 tmp
+
+# of the deployments only what the payment program reads: the address and the interface of our contract, no key
+/ignition/deployments/*
+!/ignition/deployments/chain-97/
+/ignition/deployments/chain-97/*
+!/ignition/deployments/chain-97/deployed_addresses.json
+!/ignition/deployments/chain-97/artifacts/
 
 # files
 *.env*

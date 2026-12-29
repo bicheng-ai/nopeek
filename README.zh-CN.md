@@ -122,7 +122,7 @@ npm install --ignore-scripts
 npm test
 ```
 
-- `npm test` 跑 231 项测试，需要几分钟：107 项测合约，在本地模拟链上跑；30 项测 AI 审批程序，用的是假的模型回复；92 项测付款程序和给 AI 代理用的工具，用的是假节点和假钱包；2 项测锁定文件。不需要密钥，也不需要配置文件。第一次运行可能要联网下载 Solidity 编译器。
+- `npm test` 跑 232 项测试，需要几分钟：107 项测合约，在本地模拟链上跑；30 项测 AI 审批程序，用的是假的模型回复；92 项测付款程序和给 AI 代理用的工具，用的是假节点和假钱包；2 项测锁定文件；1 项测部署记录。不需要密钥，也不需要配置文件。第一次运行可能要联网下载 Solidity 编译器。
 - 本地链只是**模拟**加密。真正的加密，看上面的测试网记录。
 - 在一份全新的副本里试过安装，成功。在一份还没编译过的副本里，测试也全部通过。
 - `npm install` 会列出 13 个高风险提示，都来自 Hardhat 开发工具。网站没有。不要照 npm 的提示执行 `npm audit fix --force`：它会把 Hardhat 3 换成第 2 版，和这个项目不相容。
@@ -143,10 +143,33 @@ npm run build
 
 ```sh
 npm run build:ts                                # 先编译合约，再做类型检查
-npx hardhat test --build-profile production     # 同样 231 项测试，和测试网一样开启编译优化
+npx hardhat test --build-profile production     # 同样 232 项测试，和测试网一样开启编译优化
 ```
 
 每次 push 和 pull request，GitHub 都设定为自动跑这些检查和代码规范检查（[ci.yml](.github/workflows/ci.yml)）。
+
+### 接上你的 AI
+
+给 Claude 和其他支持 MCP 的应用。AI 会多三个工具：付账单、查结果、放行到期的付款。
+
+1. 给 AI 准备一个全新的测试专用钱包，里面放约 0.05 测试 BNB：低于 0.02 程序就会停止。在[主人页面](https://bicheng-ai.github.io/nopeek/owner.html?lang=zh)替它开一个账户，加上服务方、限额和测试币。
+2. 下载代码。需要 Node.js 和 npm：
+
+   ```sh
+   git clone https://github.com/bicheng-ai/nopeek
+   cd nopeek
+   npm install --ignore-scripts
+   ```
+
+3. 在这个文件夹里新建一个名为 `agent.env` 的文件，写下面两行。密钥是 AI 那个钱包的，**绝不能是主人的**：
+
+   ```
+   BSC_TESTNET_RPC_URL=https://bsc-testnet-dataseed.bnbchain.org
+   AGENT_PRIVATE_KEY=0x…
+   ```
+
+4. 在主人页面打开“接上你的 AI”，把那段文字复制到你的应用的 MCP 设置里。两处 `<folder>` 都换成这个文件夹的完整路径，Windows 上用 `/`，不要用 `\`。
+5. 重启应用，再给 AI 一张账单，要有编号、金额，以及名单上服务方的地址。
 
 ### 运行代理程序
 
@@ -155,7 +178,7 @@ npx hardhat test --build-profile production     # 同样 231 项测试，和测�
 运行之前请注意：
 
 - **主人的密钥不要放在代理碰得到的地方。** 代理拿不到这把密钥，限额和否决才保护得了你。最好用另一台电脑，它的 `.env` 里只写 `BSC_TESTNET_RPC_URL` 和 `AGENT_PRIVATE_KEY`。如果在同一台电脑，就把这两项写进 `agent.env`，启动前先设 `DOTENV_CONFIG_PATH=agent.env`；这样程序里没有主人的密钥，但防不了能读到你文件的人。程序一发现 `OWNER_PRIVATE_KEY`，或代理钱包就是账户的主人，就会停下。
-- **用另一台电脑时，要从部署的那台把整个 `ignition/deployments/chain-97` 文件夹复制过去**，包括里面的 `artifacts`。程序要读这份部署记录，而 git 排除了它。里面没有密钥。不要在那台电脑上部署，也绝不要把主人的密钥带过去。`npm run clean` 会删除这份记录。
+- 程序从 `ignition/deployments/chain-97` 读合约的地址和接口。这个仓库里已经有我们那份合约的。`npm run clean` 会删掉它们，用 `git restore ignition` 可以恢复。**如果你部署了自己的合约，要从部署的那台电脑把这个文件夹复制过来**，包括里面的 `artifacts`。里面没有密钥。不要在代理的电脑上部署，也绝不要把主人的密钥带过去。
 - 要先有一个已经开好、拨了预算的账户，服务方也要在名单上。运行时把账户编号当作参数传进去。目前没有给你自己钱包用的现成设置脚本，要调用哪些函数可以看 `scripts/run-bsc-testnet.ts`。
 - 代理钱包要一直保持在 0.02 tBNB 或以上，低于这个数程序就会停止。程序按节点估计的 gas 乘 1.2 签名，估计超过 10,000,000 就拒绝。
 - **不要把自己的账单提交到 git。** `scripts/` 里的清单是公开的示例，付给我们的测试服务方。你自己的请放进名为 `private/` 的文件夹（git 会排除它），再运行 `node scripts/agent-pay.ts <accountId> private/bills.json`。
@@ -211,6 +234,7 @@ AI 审批程序（`node scripts/agent-ai.ts <accountId>`）在付款前多一步
 | `test/access-rules.ts`                          | 9 项本地测试：谁能解密什么                                                                                                                                             |
 | `test/ai-approver.ts`、`test/agent-pay.ts`      | 30 项测 AI 审批程序，92 项测付款程序和给 AI 代理用的工具                                                                                                               |
 | `test/lockfiles.ts`                             | 2 项测试：每个套件都来自 npm 官方，而且名字没有被调包                                                                                                                  |
+| `test/deployment.ts`                            | 1 项测试：仓库里有网站所用合约的地址和接口                                                                                                                             |
 | `scripts/agent-pay.ts`                          | 代理的付款程序                                                                                                                                                         |
 | `scripts/agent-ai.ts`                           | AI 审批程序，付款前能把账单拦下来。**只用假的回复测过，还没有用真的模型跑过**，测试网那次运行也没有用到它                                                              |
 | `scripts/mcp.ts`                                | 给任何支持 MCP 的 AI 代理用的付款工具：付账单、查结果、放行到期的付款                                                                                                  |
