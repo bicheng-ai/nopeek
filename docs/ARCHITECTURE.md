@@ -175,7 +175,7 @@ The payment figure is with a hold window and a refusal limit. Without those two,
 
 ## The deployed versions
 
-**The current one**, [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF), was deployed on 25 December 2026 from the source in this repository. The website uses it. Its source is not yet verified on an explorer.
+**The current one**, [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF), was deployed on 25 December 2026 from the source in this repository. The website uses it. Its source has been [verified on Sourcify](https://repo.sourcify.dev/97/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF) since 29 December 2026, as an exact match.
 
 **The second one**, [`0x25A6916492ad2f91b9B948B7a26De81dFEbF77Eb`](https://testnet.bscscan.com/address/0x25A6916492ad2f91b9B948B7a26De81dFEbF77Eb), was used on 24 December 2026 for [the test with a real AI](../evidence/fooled-agent.json). It has the four repairs below, but not the hold window and not the refusal limit.
 

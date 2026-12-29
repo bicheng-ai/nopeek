@@ -70,8 +70,8 @@ Two parties the table leaves out:
 
 The contract was deployed and run end to end on BSC testnet (chain ID 97) on 25 December 2026 (UTC). The website uses the same contract, the third we deployed: [what changed](docs/ARCHITECTURE.md#the-deployed-versions).
 
-- Contract: [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF). Source not yet verified on an explorer
-- Demo desk, which lets visitors pay without a wallet: [`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed). Source not yet verified on an explorer
+- Contract: [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF). Its source is [verified on Sourcify](https://repo.sourcify.dev/97/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF), an exact match
+- Demo desk, which lets visitors pay without a wallet: [`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed). Its source is [verified on Sourcify](https://repo.sourcify.dev/97/0x88855C157a0ddA26c5325c02bE94222aA035D3ed), an exact match
 - Token: Zama's test token cUSDCMock, [`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78)
 
 The amounts below are test data that we publish on purpose. On the explorer they are encrypted, except the conversion.

@@ -70,8 +70,8 @@ NoPeek 给代理设限额，同时让金额和限额保持加密。背后的合�
 
 合约已部署在 BSC 测试网（链 ID 97），并在 2026 年 12 月 25 日（UTC）从头到尾跑过一次。网站用的是同一份合约，也是我们部署的第三版：[改了什么](docs/ARCHITECTURE.md#the-deployed-versions)（英文）。
 
-- 合约：[`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF)。源代码还没有在区块浏览器上公开验证
-- 体验柜台，让访客不用钱包就能付款：[`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed)。源代码还没有在区块浏览器上公开验证
+- 合约：[`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF)。源代码[已在 Sourcify 上公开验证](https://repo.sourcify.dev/97/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF)，完全一致
+- 体验柜台，让访客不用钱包就能付款：[`0x88855C157a0ddA26c5325c02bE94222aA035D3ed`](https://testnet.bscscan.com/address/0x88855C157a0ddA26c5325c02bE94222aA035D3ed)。源代码[已在 Sourcify 上公开验证](https://repo.sourcify.dev/97/0x88855C157a0ddA26c5325c02bE94222aA035D3ed)，完全一致
 - 代币：Zama 的测试代币 cUSDCMock，[`0xbD875FBC6048461f703691793049Da082CeF9e78`](https://testnet.bscscan.com/address/0xbD875FBC6048461f703691793049Da082CeF9e78)
 
 下面的金额是我们特意公开的测试数据。在区块浏览器上，除了换入那一笔，金额都是加密的。
