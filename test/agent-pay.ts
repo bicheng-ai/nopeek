@@ -1167,10 +1167,23 @@ void describe('Payment program (fake node, wallet and SDK)', function () {
       assert.equal(stdout, '');
     });
 
+    void it('a missing line in the settings: it names the file that it looked for', function () {
+      const env = { DOTENV_CONFIG_PATH: 'agent.env' }; // not there, for example because Windows saved agent.env.txt
+      assert.match(
+        started(['1'], 'there', { script: 'mcp.ts', env }).stderr,
+        /Missing AGENT_PRIVATE_KEY in agent\.env/,
+      );
+      const noRpc = { ...env, BSC_TESTNET_RPC_URL: '' };
+      assert.match(started(['1'], 'there', { env: noRpc }).stderr, /Missing BSC_TESTNET_RPC_URL in agent\.env/);
+    });
+
     void it("without the record of the deployment it says what to copy, and not to bring the owner's key", function () {
       const { status, stderr } = started(['1', 'bills.json'], 'missing');
       assert.equal(status, 1);
-      assert.match(stderr, /ignition\/deployments\/chain-97 from the computer that deployed.*owner's key/s);
+      assert.match(
+        stderr,
+        /ignition\/deployments\/chain-97 from the computer that deployed.*owner's key.*git restore ignition/s,
+      );
     });
   });
 

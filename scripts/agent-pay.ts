@@ -47,8 +47,9 @@ const MAX_GAS = 10_000_000n;
 const [PENDING, VETOED] = [1, 3]; // AgentBudget.HoldStatus
 export const STATUS = ['none', 'pending', 'released', 'vetoed']; // the same, in words
 
+const SETTINGS = process.env.DOTENV_CONFIG_PATH ?? '.env'; // for the messages
 const RPC = process.env.BSC_TESTNET_RPC_URL;
-if (!RPC) throw new Error('Missing BSC_TESTNET_RPC_URL in .env');
+if (!RPC) throw new Error(`Missing BSC_TESTNET_RPC_URL in ${SETTINGS}`);
 // Errors of viem and the SDK quote the RPC address, and a provider puts its key in there or quotes the key alone: print
 // them without the address and without any longer piece of it, in every way to write it. The longest goes first.
 const decoded = (piece: string) => {
@@ -83,7 +84,8 @@ const deployment = (file: string) => {
   if (!existsSync(path))
     throw new Error(
       `There is no ${path}: copy the whole folder ignition/deployments/chain-97 from the computer that deployed the ` +
-        "contract. It holds no key. Do not deploy again here, and never bring the owner's key to this computer.",
+        "contract. It holds no key. Do not deploy again here, and never bring the owner's key to this computer. " +
+        'For the contract of this repository, run: git restore ignition',
     );
   return readJson(path) as Record<string, unknown>;
 };
@@ -93,7 +95,7 @@ export const budgetAbi = deployment('artifacts/AgentBudgetModule#AgentBudget.jso
 /** A wallet from `<NAME>_PRIVATE_KEY` in .env, with its own SDK instance (its own decrypt permits and cache). */
 export function party(name: string) {
   const key = process.env[`${name.toUpperCase()}_PRIVATE_KEY`];
-  if (!key) throw new Error(`Missing ${name.toUpperCase()}_PRIVATE_KEY in .env`);
+  if (!key) throw new Error(`Missing ${name.toUpperCase()}_PRIVATE_KEY in ${SETTINGS}`);
   // nonceManager: the public RPC is several nodes, one of them may still report the previous nonce.
   const account = privateKeyToAccount(key as Hex, { nonceManager });
   const wallet = createWalletClient({ account, chain: viemBscTestnet, transport });

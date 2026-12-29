@@ -20,6 +20,8 @@ tmp
 /ignition/deployments/chain-97/*
 !/ignition/deployments/chain-97/deployed_addresses.json
 !/ignition/deployments/chain-97/artifacts/
+/ignition/deployments/chain-97/artifacts/*
+!/ignition/deployments/chain-97/artifacts/AgentBudgetModule#AgentBudget.json
 
 # files
 *.env*

@@ -122,7 +122,7 @@ npm install --ignore-scripts
 npm test
 ```
 
-- `npm test` runs 232 tests in a few minutes: 107 for the contracts, on a local simulated chain; 30 for the AI approver, with made-up model replies; 92 for the payment program and the tools for AI agents, with a fake node and wallet; 2 for the lock files; and 1 for the record of the deployed contract. No keys or settings file are needed. The first run may need internet access to download the Solidity compiler.
+- `npm test` runs 233 tests in a few minutes: 107 for the contracts, on a local simulated chain; 30 for the AI approver, with made-up model replies; 93 for the payment program and the tools for AI agents, with a fake node and wallet; 2 for the lock files; and 1 for the record of the deployed contract. No keys or settings file are needed. The first run may need internet access to download the Solidity compiler.
 - The local chain **simulates** encryption. The testnet run above is the one that uses real encryption.
 - The install worked in a fresh copy of this repository. The tests also pass in a copy that has nothing compiled yet.
 - `npm install` lists 13 high-severity warnings. They come from the Hardhat development tools. The website has none. Do not run the `npm audit fix --force` that npm suggests: it replaces Hardhat 3 with version 2, which does not fit this project.
@@ -143,7 +143,7 @@ Other commands we ran:
 
 ```sh
 npm run build:ts                                # compiles the contracts, then checks the types
-npx hardhat test --build-profile production     # same 232 tests, compiled with the optimizer as on testnet
+npx hardhat test --build-profile production     # same 233 tests, compiled with the optimizer as on testnet
 ```
 
 Every push and pull request is set to run these checks and the linter on GitHub ([ci.yml](.github/workflows/ci.yml)).
@@ -152,8 +152,8 @@ Every push and pull request is set to run these checks and the linter on GitHub 
 
 For Claude and other apps that take MCP servers. The AI gets three tools: pay a bill, see what became of it, release what is due.
 
-1. Make a new wallet for the AI, for tests only, with about 0.05 test BNB: below 0.02 the program stops. Open an account for it on the [owner page](https://bicheng-ai.github.io/nopeek/owner.html), with a vendor, limits and test money.
-2. Get the code. You need Node.js and npm:
+1. Make a new wallet for the AI, for tests only, with about 0.05 test BNB: below 0.02 it pays nothing. Your own wallet needs test BNB too. The [faucet](https://www.bnbchain.org/en/testnet-faucet) is free but wants to see 0.002 real BNB in the wallet that asks, so ask with a wallet that has it and send the test BNB on. Open an account for the AI on the [owner page](https://bicheng-ai.github.io/nopeek/owner.html), with a vendor, limits and test money.
+2. Get the code. You need Git and Node.js 22.23.4 or newer, which brings npm:
 
    ```sh
    git clone https://github.com/bicheng-ai/nopeek
@@ -161,15 +161,15 @@ For Claude and other apps that take MCP servers. The AI gets three tools: pay a 
    npm install --ignore-scripts
    ```
 
-3. In that folder, make a file named `agent.env` with these two lines. The key is the one of the AI's wallet, **never the owner's**:
+3. In that folder, make a file named `agent.env` with these two lines. The key is the one of the AI's wallet, **never the owner's**. Write `0x` in front of it, MetaMask shows it without. On Windows, check that the file is not saved as `agent.env.txt`:
 
    ```
    BSC_TESTNET_RPC_URL=https://bsc-testnet-dataseed.bnbchain.org
    AGENT_PRIVATE_KEY=0x…
    ```
 
-4. On the owner page, open "Connect your AI" and copy the text into the MCP settings of your app. Put the full path of the folder in both places that say `<folder>`, on Windows with `/` and not `\`.
-5. Restart the app, then give the AI a bill with a number, an amount and the address of a vendor on your list.
+4. On the owner page, open "Connect your AI" and copy the text into the MCP settings of your app. Put the full path of the folder in both places that say `<folder>`, on Windows with `/` and not `\`. In the Claude desktop app the place is Settings, Developer, Edit Config. If that file already has an `mcpServers` part, add only the `nopeek` entry to it.
+5. Quit the app completely and open it again. If `nopeek` does not connect, the reason is in `mcp-server-nopeek.log` (Windows: `%APPDATA%\Claude\logs`, Mac: `~/Library/Logs/Claude`). Then give the AI a bill with a number, an amount and the address of a vendor on your list. If it says that the amount cannot be read yet, let it ask again after a minute. If that keeps happening, check the clock of your computer: the decryption service turns away a request from a clock that is a few seconds fast.
 
 ### Run the agent program
 
@@ -178,7 +178,7 @@ Deploying, or running the agent program, needs your own RPC address and new test
 Before you start:
 
 - **Keep the owner's key away from the agent.** The limits and the veto protect you only while the agent cannot reach that key. Best is another computer, with only `BSC_TESTNET_RPC_URL` and `AGENT_PRIVATE_KEY` in its `.env`. On the same computer, put those two in `agent.env` and set `DOTENV_CONFIG_PATH=agent.env` before you start the program; that keeps the key out of the program, not away from someone who can read your files. The program stops if it finds `OWNER_PRIVATE_KEY`, or if the agent wallet is the owner of the account.
-- The program reads the address and the interface of the contract from `ignition/deployments/chain-97`. This repository has them for our contract. `npm run clean` deletes them, and `git restore ignition` brings them back. **If you deployed a contract of your own, copy that folder** from the computer that deployed, with its `artifacts`. It holds no key. Do not deploy on the agent's computer, and never bring the owner's key.
+- The program reads the address and the interface of the contract from `ignition/deployments/chain-97`. This repository has them for our contract. `npm run clean` deletes them, and `git restore ignition` brings them back. **If you deployed a contract of your own, copy that folder** from the computer that deployed, with its `artifacts`. It holds no key. Do not deploy on the agent's computer, and never bring the owner's key. In a copy with your own contract, `test/deployment.ts` fails: it compares the record with our website.
 - It needs an account that is already open and funded, with the vendor on its list. You give it the account number as an argument. There is no ready-made setup script for your own wallets yet; the calls are in `scripts/run-bsc-testnet.ts`.
 - The agent wallet must stay at 0.02 tBNB or more. Below that, the program stops. It signs for 1.2 times the gas the node estimates, and refuses an estimate above 10,000,000.
 - **Keep your own bills out of git.** The lists in `scripts/` are public examples that pay our test vendor. Put yours in a folder named `private/`, which git leaves out, and run `node scripts/agent-pay.ts <accountId> private/bills.json`.
@@ -219,7 +219,7 @@ A new contract does not know the old payments, so an old list would be paid agai
 
 1. Stop the payment program. On the old account, release or veto every waiting payment: anyone could still release it later.
 2. Pause the old account and take the money back.
-3. Keep a copy of `ignition/deployments/chain-97`, then deploy with `npm run deploy:bscTestnet -- --reset`. Without `--reset` it says "Nothing new to deploy" and keeps the old address.
+3. Keep a copy of `ignition/deployments/chain-97`, then deploy with `npm run deploy:bscTestnet -- --reset`. On the computer that deployed, without `--reset` it says "Nothing new to deploy" and keeps the old address. A fresh copy deploys a new contract either way.
 4. Write a new list that names the new contract and account and holds only unpaid bills.
 
 ## Project layout
@@ -232,7 +232,7 @@ A new contract does not know the old payments, so an old list would be paid agai
 | `test/AgentBudget.ts`                           | 79 local contract tests, including tests that pin down known limits                                                                                                                                                                                                          |
 | `test/GuestDesk.ts`                             | 19 local tests of the demo desk                                                                                                                                                                                                                                              |
 | `test/access-rules.ts`                          | 9 local tests of who can decrypt what                                                                                                                                                                                                                                        |
-| `test/ai-approver.ts`, `test/agent-pay.ts`      | 30 tests for the AI approver, 92 for the payment program and the tools for AI agents                                                                                                                                                                                         |
+| `test/ai-approver.ts`, `test/agent-pay.ts`      | 30 tests for the AI approver, 93 for the payment program and the tools for AI agents                                                                                                                                                                                         |
 | `test/lockfiles.ts`                             | 2 tests: every package comes from the npm registry, under its own name                                                                                                                                                                                                       |
 | `test/deployment.ts`                            | 1 test: the repository carries the address and the interface of the contract that the website uses                                                                                                                                                                           |
 | `scripts/agent-pay.ts`                          | The agent's payment program                                                                                                                                                                                                                                                  |
