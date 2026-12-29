@@ -13,10 +13,10 @@
 .stage .sealed {
   visibility: hidden;
 }
-:is(.locking, .sending, .opening, .unread, .full) #took {
+:is(.locking, .sending, .opening, .unsure, .unread, .full) #took {
   visibility: hidden;
 }
-:is(.locking, .sending, .opening, .unread, .full) .sealed {
+:is(.locking, .sending, .opening, .unsure, .unread, .full) .sealed {
   visibility: visible;
 }
 .sealed {
@@ -32,6 +32,7 @@
   opacity: 1;
 }
 .facts a {
+  padding-block: 5px; /* room for a finger; inline, so nothing moves */
   font-weight: 700;
   text-underline-offset: 4px;
 }

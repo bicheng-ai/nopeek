@@ -1,6 +1,7 @@
 // The owner's page, without the page: a wallet comes in, its account is read, set up, watched and changed. The chain and
 // the wallet are handed in (see chain.ts), so every step can be tried without them.
 import type { Address, Hex } from 'viem';
+import { filePartLost } from '../lost.ts';
 import {
   badAddress,
   BULK,
@@ -11,6 +12,7 @@ import {
   open,
   parseMoney,
   returned,
+  sentBut,
   toAddress,
   unfinished,
   unread,
@@ -96,6 +98,8 @@ interface Now {
   opening: boolean;
   /** Something could not be decrypted the last time. */
   lag: boolean;
+  /** Because a part of the SDK did not download: only loading the page again mends that. */
+  partLost: boolean;
   /** The last look failed: what is on screen can be old. */
   stale: boolean;
   /** So many of the last payments are in the list. */
@@ -133,7 +137,7 @@ const empty = () => ({
 });
 
 export function createOwner<Source>({ load, online, keep, changed, arrived }: Options<Source>) {
-  const now: Now = { view: 'start', ...empty() };
+  const now: Now = { view: 'start', partLost: false, ...empty() };
   let chain: Chain;
   let wallet: Wallet | undefined;
   let source: Source | undefined;
@@ -154,6 +158,10 @@ export function createOwner<Source>({ load, online, keep, changed, arrived }: Op
     picked = stopped = seen = undefined;
     wrapped = false;
     set({ view, ...empty() });
+  };
+  const missed = (e: unknown) => {
+    now.reason = String(e);
+    now.partLost ||= filePartLost(e);
   };
   const waiting = () => (now.account ? open(now.account, now.clear) : []);
 
@@ -180,7 +188,7 @@ export function createOwner<Source>({ load, online, keep, changed, arrived }: Op
         for (const [handle, value] of got) clear.set(handle, value);
         return false;
       } catch (e) {
-        now.reason = String(e);
+        missed(e);
         if (handles.length === 1) return true;
         // One fresh amount spoils the whole request, and the others may be the ones that matter.
         const half = Math.ceil(handles.length / 2);
@@ -214,7 +222,7 @@ export function createOwner<Source>({ load, online, keep, changed, arrived }: Op
           lag = await decrypt(account, clear);
         }
       } catch (e) {
-        now.reason = String(e);
+        missed(e);
         lag = true;
       }
       if (mine !== turn) return;
@@ -242,7 +250,8 @@ export function createOwner<Source>({ load, online, keep, changed, arrived }: Op
       if (!(await wallet!.onChain())) await wallet!.switchChain();
       await work();
     } catch (e) {
-      problem = { job, why: online() ? why(e) : 'offline' };
+      const found = why(e);
+      problem = { job, why: online() || found === 'slow' ? found : 'offline' }; // what was sent stays sent
       reason = String(e);
     }
     if (mine !== visit) return;
@@ -381,7 +390,9 @@ export function createOwner<Source>({ load, online, keep, changed, arrived }: Op
         id = await send([{ name: 'openAccount', rest: [toAddress(agent), auditor.trim() ? toAddress(auditor) : me] }]);
         keep.set(me, { id: String(id) });
         now.ids = [...now.ids, id!];
-        now.account = await chain.read(id!, me, []);
+        now.account = await chain.read(id!, me, []).catch((e: unknown) => {
+          throw sentBut(e);
+        });
       });
     },
     allow(vendor: string) {

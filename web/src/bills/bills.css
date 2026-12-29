@@ -81,6 +81,9 @@
   font-weight: 700;
   text-underline-offset: 4px;
 }
+.bills :is(.small, .note) a {
+  padding-block: 5px; /* room for a finger; inline, so nothing moves */
+}
 .bills .pick,
 .bills .out {
   min-height: 64px;
@@ -194,6 +197,7 @@
   .bills .sheet {
     padding: 16px;
     box-shadow: -8px 12px 18px rgb(7 17 12/0.34);
+    scroll-margin-bottom: calc(36px + 2.7 * var(--t2)); /* the answer below the last one comes into view with it */
   }
   .bills .sum {
     padding: 8px 0;

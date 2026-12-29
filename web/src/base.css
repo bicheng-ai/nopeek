@@ -138,11 +138,20 @@ h2:lang(zh-Hans) {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+/* the last line of a page */
+footer {
+  padding: 0 var(--m) calc(var(--m) + env(safe-area-inset-bottom));
+  text-wrap: balance;
+}
+footer:lang(zh-Hans) {
+  word-break: keep-all;
+}
 /* The one main button of a screen. Only this is ever a solid block. */
 .go {
   display: grid;
   place-items: center;
   width: 100%;
+  text-align: center;
   text-decoration: none;
   min-height: 64px;
   padding: 0 16px;

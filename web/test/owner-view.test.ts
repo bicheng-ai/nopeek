@@ -20,7 +20,7 @@ async function owner() {
     arrived: () => undefined,
   });
   await flow.connect('a wallet');
-  const more = { wallets: 1, tells: 'off' as const, seconds: 0, at: '14:05', drift: 0 };
+  const more = { wallets: 1, phone: false, tells: 'off' as const, seconds: 0, at: '14:05', drift: 0 };
   return {
     flow,
     see: (extra = {}) =>
@@ -149,8 +149,38 @@ test('the way in: every state has words and a way on', async () => {
   assert.equal(see().go!.do, 'connect');
   assert.equal(see({ wallets: 0 }).go!.do, 'get');
   assert.equal(see({ wallets: 0 }).st, w.st.none);
+  assert.match(see({ wallets: 0 }).note, /reload this page/);
+  // An app that is installed there adds no wallet to the browser of the phone.
+  assert.match(see({ wallets: 0, phone: true }).note, /^Use your wallet app’s browser, or a computer/);
   assert.equal(see({ wallets: 2 }).go, undefined);
   assert.equal(see({ wallets: 2 }).form, 'wallets');
+});
+
+test('a part of the page is missing: the way in is to load it again', async () => {
+  const flow = createOwner({
+    load: () => Promise.reject(new TypeError('Failed to fetch dynamically imported module: https://x/chain.js')),
+    online: () => true,
+    keep: { get: () => undefined, set: () => undefined },
+    changed: () => undefined,
+    arrived: () => undefined,
+  });
+  await flow.connect('a wallet');
+  for (const wallets of [1, 2]) {
+    const more = { wallets, phone: false, open: 0, tells: 'off' as const, seconds: 0, at: '14:05', drift: 0 };
+    const s = screen(flow.now, flow.scene(), flow.step(), more, w);
+    assert.equal(s.st, w.why.part);
+    assert.deepEqual(s.go, { text: 'Reload', do: 'reload' });
+  }
+});
+
+test('an amount that stays shut because a part is missing: said so, and the no is still there', async () => {
+  const a = fake.world.ready();
+  fake.world.late.add(fake.world.pay(a.id, usd(40), usd(40)).held);
+  fake.world.permitted = true;
+  const { flow, see } = await owner();
+  Object.assign(flow.now, { partLost: true });
+  assert.equal(see().note, w.why.part);
+  assert.equal(see().go!.do, 'no');
 });
 
 test('what a job says: the question in the wallet, the time, the mistake, the end', () => {

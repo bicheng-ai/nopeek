@@ -2,10 +2,12 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { lookup, t } from '../src/i18n.ts';
+import { lookup, STRINGS, t } from '../src/i18n.ts';
+import record from '../src/record.json' with { type: 'json' };
 
 const read = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const run = JSON.parse(read('../../evidence/fooled-agent.json')) as {
+  contract: string;
   bills: Record<'invoice' | 'from' | 'pay_to' | 'item' | 'amount' | 'note', string>[];
   falseBill: string;
   transactions: Record<string, string>;
@@ -61,6 +63,10 @@ test('what the page says came out of it is what the owner read', () => {
   assert.match(t().bills.held, /38\.40 was held.*owner said no/);
   assert.equal(run.ai.model, 'claude-opus-5-6');
   assert.match(t().bills.note, /Claude Opus 5\.6/);
+  // The last section links to the contract of today.
+  assert.notEqual(run.contract, record.agentBudget);
+  assert.match(STRINGS.en.bills.note, /earlier contract/);
+  assert.match(STRINGS.zh.bills.note, /之前的合约/);
 });
 
 // Its short class names hit other screens twice (.told and .out of the twelve payments).

@@ -12,6 +12,7 @@ import {
   moneyCalls,
   open,
   parseMoney,
+  period,
   returned,
   timeLeft,
   unfinished,
@@ -20,6 +21,8 @@ import {
   type Account,
   type Payment,
 } from '../src/owner/rules.ts';
+import { STRINGS } from '../src/i18n.ts';
+import { limitsLine, perDayLabel } from '../src/owner/view.ts';
 
 const ME: Address = '0x1111111111111111111111111111111111111111';
 const AGENT: Address = '0x2222222222222222222222222222222222222222';
@@ -165,8 +168,57 @@ test('limits: only what changes is sent', () => {
   });
   // An account of another program without a window: splitting would get past the owner, so it is set right.
   assert.deepEqual(limitCalls(account({ windowSeconds: 0 }), clear, typed).calls?.length, 1);
+  // A period that is not a day stays, until its number is changed: only then the form speaks of a day.
+  const minutes = account({ periodSeconds: 300 });
+  assert.deepEqual(limitCalls(minutes, clear, typed), { calls: [] });
+  assert.deepEqual(limitCalls(minutes, clear, { ...typed, perPay: '60' }), {
+    calls: [{ name: 'setPerTxCap', value: usd(60), rest: [] }],
+  });
+  assert.deepEqual(limitCalls(minutes, clear, { ...typed, perDay: '80' }), {
+    calls: [{ name: 'setPeriodCap', value: usd(80), rest: [86400] }],
+  });
+  const shut = { ...typed, perPay: '', perDay: '', free: '', tries: '' };
+  assert.deepEqual(
+    limitCalls(account({ periodSeconds: 300 }), new Map(), shut),
+    { calls: [] },
+    'a limit nobody can read',
+  );
 });
 
+test('the length of a period is exact, and a day has no number', () => {
+  assert.equal(period(86400), undefined);
+  assert.equal(period(0), undefined, 'no limit was set yet');
+  assert.deepEqual(period(300), { n: 5, unit: 'min' });
+  assert.deepEqual(period(90), { n: 90, unit: 's' });
+  assert.deepEqual(period(5400), { n: 90, unit: 'min' });
+  assert.deepEqual(period(7200), { n: 2, unit: 'h' });
+  assert.deepEqual(period(7 * 86400), { n: 7, unit: 'd' });
+});
+
+test('the summary says how long each limit counts, and "per day" only for a day', () => {
+  const say = (lang: 'en' | 'zh', more: Partial<Account> = {}) =>
+    limitsLine(account(more), () => '10', STRINGS[lang].owner);
+  assert.equal(say('en'), '10 per payment, 10 per day. Above 10 per day it waits 24 h.');
+  assert.equal(say('zh'), '每笔最多 10，每天最多 10。一天超过 10 就等 24 小时。');
+  const script = { periodSeconds: 300, windowSeconds: 0, holdSeconds: 90 };
+  assert.equal(say('en', script), '10 per payment, 10 per 5 min. Above 10 per payment it waits 90 s.');
+  assert.equal(say('zh', script), '每笔最多 10，每 5 分钟最多 10。一笔超过 10 就等 90 秒。');
+  assert.match(say('en', { windowSeconds: 3600 }), /Above 10 per 1 h it waits/);
+  assert.match(say('zh', { windowSeconds: 3600 }), /。每 1 小时超过 10 就等/);
+});
+
+test('the field of the daily limit names the real period, until its number is changed', () => {
+  const clear = new Map([[h(4), usd(100)]]);
+  const minutes = account({ periodSeconds: 300 });
+  const say = (typed: string, a = minutes, lang: 'en' | 'zh' = 'en') =>
+    perDayLabel(a, clear, typed, STRINGS[lang].owner);
+  assert.equal(say('100.00'), 'Most per 5 min');
+  assert.equal(say('100.00', minutes, 'zh'), '每 5 分钟最多');
+  assert.equal(say(''), 'Most per 5 min');
+  assert.equal(say('80'), 'Most per day');
+  assert.equal(say('100.00', account()), 'Most per day');
+  assert.equal(say('100', account({ perDay: NONE, periodSeconds: 0 })), 'Most per day');
+});
 test('limits: in setup every answer is needed, later an empty field leaves the limit alone', () => {
   const fresh = account({ perPay: NONE, perDay: NONE, free: NONE, refusalLimit: NONE });
   const typed = { perPay: '50', perDay: '100', free: '10', hours: '24', lock: true, tries: '5' };
@@ -195,6 +247,11 @@ test('limits that would hold nothing are refused: the daily free amount must be 
   const typed = { perPay: '50', perDay: '100', free: '100', hours: '24', lock: true, tries: '5' };
   assert.deepEqual(limitCalls(fresh, new Map(), typed), { bad: 'free' });
   assert.ok(limitCalls(fresh, new Map(), { ...typed, free: '0' }).calls, 'everything waits');
+  // 100 in five minutes is far more than 100 in a day. A week of it is not.
+  const clear = new Map([[h(4), usd(100)]]);
+  assert.ok(limitCalls(account({ periodSeconds: 300 }), clear, typed).calls);
+  assert.deepEqual(limitCalls(account({ periodSeconds: 7 * 86400 }), clear, typed), { bad: 'free' });
+  assert.deepEqual(limitCalls(account({ periodSeconds: 300 }), clear, { ...typed, perDay: '90' }), { bad: 'free' });
 });
 
 test('test money: the public step is always the same round sum, so it says nothing about the private one', () => {
@@ -282,6 +339,7 @@ test('errors become one of a few plain reasons, wherever they hide in the chain 
   assert.equal(why(wrapped({ name: 'ChainMismatchError' })), 'chain');
   assert.equal(why(wrapped({ name: 'ContractFunctionRevertedError' })), 'reverted');
   assert.equal(why(wrapped({ name: 'WaitForTransactionReceiptTimeoutError' })), 'slow');
+  assert.equal(why(wrapped({ message: 'error loading dynamically imported module: https://x/a.js' })), 'part');
   assert.equal(why('nonsense'), 'failed');
   assert.equal(why(undefined), 'failed');
 });

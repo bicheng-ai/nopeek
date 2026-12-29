@@ -233,7 +233,8 @@
   .hero .next {
     display: block;
     width: fit-content;
-    margin-top: 4px;
+    margin: 2px 0 -2px;
+    padding-block: 2px; /* room for a finger */
   }
   #st {
     margin: 16px 0 8px;
@@ -270,7 +271,7 @@
     font-size: var(--t3);
   }
   .hero .next {
-    margin-top: 0;
+    margin-top: -2px;
   }
   #st {
     margin: 10px 0 6px;

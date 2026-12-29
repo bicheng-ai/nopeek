@@ -18,7 +18,7 @@ import {
 import { fheChain, publicClient } from '../chain.ts';
 import record from '../desk.json' with { type: 'json' };
 import type { Chain, Wallet } from './flow.ts';
-import type { Account, Payment } from './rules.ts';
+import { sentBut, type Account, type Payment } from './rules.ts';
 import { isTestnet, toTestnet, type Provider } from './wallet.ts';
 
 const BUDGET = record.agentBudget as Address;
@@ -235,13 +235,17 @@ export async function connect(provider: Provider, ask: boolean): Promise<Wallet>
       const hash = await walletClient.writeContract({ ...call, gas: (gas * 12n) / 10n });
       sent();
       let cancelled = false;
-      const receipt = await publicClient.waitForTransactionReceipt({
-        hash,
-        confirmations: 3, // the next question may go to a slower node
-        pollingInterval: 1000,
-        timeout: 120_000,
-        onReplaced: ({ reason }) => (cancelled = reason !== 'repriced'),
-      });
+      const receipt = await publicClient
+        .waitForTransactionReceipt({
+          hash,
+          confirmations: 3, // the next question may go to a slower node
+          pollingInterval: 1000,
+          timeout: 120_000,
+          onReplaced: ({ reason }) => (cancelled = reason !== 'repriced'),
+        })
+        .catch((e: unknown) => {
+          throw sentBut(e);
+        });
       if (cancelled) throw Object.assign(new Error('Cancelled in the wallet'), { code: 4001 });
       if (receipt.status !== 'success') throw Object.assign(new Error(name), { name: 'RevertError' });
       mined(receipt.blockNumber);

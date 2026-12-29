@@ -126,6 +126,7 @@
   min-height: 2.8em;
 }
 .go[aria-disabled='true'] {
+  color: var(--paper);
   background: #1b3527;
   cursor: progress;
 }
@@ -270,5 +271,10 @@
   }
   .check .note {
     margin-top: 8px;
+  }
+}
+@media (max-aspect-ratio: 17/20) and (min-width: 567.02px) {
+  .check {
+    --s: min(25.6vw, 14svh); /* a tablet: the button still fits on the screen */
   }
 }

@@ -91,7 +91,7 @@ The balance is checked too: asking for more than is left moves 0.
 - Windows follow the clock, like periods, so up to twice the threshold can go out around a boundary.
 - Every call of `setHoldPolicy` starts the count again. The length of the window is public, the threshold and the count are not.
 
-**Why the threshold is a secret.** On a chain where rules are public, a thief with the agent's key reads the threshold, stays under it, and nobody is told. Here the thief has to guess, and the first wrong guess is a held payment that the owner can see. Tested locally with a threshold of 500 a day: a thief who knows it took 2,500 in five days and nothing was held. One who doubles the amount each time got 255 and was held on the first day, at the ninth payment. Another way of guessing gives other numbers.
+**Why the threshold is a secret.** A stolen agent key can pay only the vendors on the owner's list, so the thief works with one of them, for example through false bills. On a chain where rules are public, the thief reads the threshold, stays under it, and nobody is told. Here the thief has to guess, and the first wrong guess is a held payment that the owner can see. Tested locally with a threshold of 500 a day: a thief who knows it took 2,500 in five days and nothing was held. One who doubles the amount each time got 255 and was held on the first day, at the ninth payment. Another way of guessing gives other numbers.
 
 **Order.** Balance and caps come first. A payment over a cap is never held; it is simply 0.
 
@@ -177,7 +177,7 @@ The payment figure is with a hold window and a refusal limit. Without those two,
 
 **The current one**, [`0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF`](https://testnet.bscscan.com/address/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF), was deployed on 25 December 2026 from the source in this repository. The website uses it. Its source has been [verified on Sourcify](https://repo.sourcify.dev/97/0xa7f25D29F9293d85bf9deCe793C8D02dFf8473bF) since 29 December 2026, as an exact match.
 
-**The second one**, [`0x25A6916492ad2f91b9B948B7a26De81dFEbF77Eb`](https://testnet.bscscan.com/address/0x25A6916492ad2f91b9B948B7a26De81dFEbF77Eb), was used on 24 December 2026 for [the test with a real AI](../evidence/fooled-agent.json). It has the four repairs below, but not the hold window and not the refusal limit.
+**The second one**, [`0x25A6916492ad2f91b9B948B7a26De81dFEbF77Eb`](https://testnet.bscscan.com/address/0x25A6916492ad2f91b9B948B7a26De81dFEbF77Eb), was used on 24 and 25 December 2026 for [the test with a real AI](../evidence/fooled-agent.json). It has the four repairs below, but not the hold window and not the refusal limit.
 
 **The first one**, [`0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f`](https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f), carried the end-to-end run in [evidence/bsc-testnet.json](../evidence/bsc-testnet.json). It was compiled from [the source at commit 2cad194](https://github.com/bicheng-ai/nopeek/blob/2cad194/contracts/AgentBudget.sol). Anyone can check this on [Sourcify](https://repo.sourcify.dev/97/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f), where it has been verified since 24 December 2026. Sourcify says "match", not "exact match", because we compiled with another license line at the top of the file (MIT). That changes a checksum attached to the code, not what the code does.
 
@@ -190,7 +190,7 @@ The first one has neither the hold window nor the refusal limit, and four things
 
 ## Extending it, and what mainnet needs
 
-Accounts are stored by number, and the token is a deployment setting. The contract cannot be upgraded: a new version means a new deployment, and each owner moves their own money ([steps](../README.md#moving-to-a-new-contract)). Old payment records and auditor access stay with the old contract.
+Accounts are stored by number, and the token is a deployment setting. The contract cannot be upgraded: a new version means a new deployment, and each owner moves their own money ([steps](OPERATING.md#moving-to-a-new-contract)). Old payment records and auditor access stay with the old contract.
 
 Before any mainnet use, at least this has to happen:
 

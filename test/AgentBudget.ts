@@ -1014,8 +1014,11 @@ void describe('AgentBudget (local FHE mock)', async function () {
     await assert.rejects(f.budget.write.release([1n, 1n], s), /TooEarly/);
     await assert.rejects(f.budget.write.release([1n, 1n], { account: owner.account }), /TooEarly/);
     await assert.rejects(f.budget.write.releaseMany([1n, [0n, 1n]], { account: agent.account }), /TooEarly/);
-    await networkHelpers.time.increase(HOUR);
     assert.equal(await f.tokenBalance(vendor), 100n);
+    const { releaseAt } = await f.payment(1n);
+    await networkHelpers.time.setNextBlockTimestamp(releaseAt - 1n);
+    await assert.rejects(f.budget.write.release([1n, 1n], s), /TooEarly/);
+    await networkHelpers.time.setNextBlockTimestamp(releaseAt); // the first second in which it may go out
     const tx = await f.budget.write.release([1n, 1n], s);
     assert.equal(await f.tokenBalance(vendor), 900n);
     assert.equal((await f.payment(1n)).status, RELEASED);
@@ -1566,7 +1569,7 @@ void describe('AgentBudget (local FHE mock)', async function () {
   });
 
   // Without the guard the veto runs before pay has booked the payment: spent goes below 0 and wraps to the maximum.
-  void it('the token cannot call the owner’s veto back into a running pay or release', async function () {
+  void it('the token cannot call the owner’s veto back into a running pay, release, releaseMany or reclaim, nor a funding into a reclaim', async function () {
     const f = await deploy('MockCUSDCReentrant');
     const token = await viem.getContractAt('MockCUSDCReentrant', f.cusdc.address);
     const abi = f.budget.abi;
@@ -1607,16 +1610,33 @@ void describe('AgentBudget (local FHE mock)', async function () {
     assert.deepEqual(await books(), { balance: 600n, spent: 400n });
     assert.deepEqual([await token.read.entered(), await token.read.lastError()], [false, guard]);
     await token.write.setCallback(['0x']);
-    await f.pay(300n, { id: 2n }); // index 1, held: still pending while index 0 is released
+    await f.pay(300n, { id: 2n }); // index 1, held
+    await f.pay(200n, { id: 2n }); // index 2, held: still pending while the others are released
     await networkHelpers.time.increase(HOUR);
-    await token.write.setCallback([encodeFunctionData({ abi, functionName: 'veto', args: [2n, 1n] })]);
-    await f.budget.write.release([2n, 0n]);
-    assert.deepEqual([await token.read.entered(), await token.read.lastError()], [false, guard]);
-    assert.equal((await f.payment(1n, 2n)).status, PENDING);
-    assert.deepEqual(await books(), { balance: 300n, spent: 700n });
+    const reclaim = async () => {
+      const reclaimArgs = [2n, ...(await args(f.budget.address, 10n))] as const;
+      return run(f.budget.address, encodeFunctionData({ abi, functionName: 'reclaim', args: reclaimArgs }));
+    };
+    const veto2 = encodeFunctionData({ abi, functionName: 'veto', args: [2n, 2n] });
+    // An amount that both contracts may use: nothing but the guard refuses this funding.
+    const pool = await f.cusdc.read.confidentialBalanceOf([f.budget.address]);
+    const fundArgs = [token.address, token.address, pool, data] as const;
+    const funding = encodeFunctionData({ abi, functionName: 'onConfidentialTransferReceived', args: fundArgs });
+    for (const [name, callback, go] of [
+      ['veto in release', veto2, () => f.budget.write.release([2n, 0n])],
+      ['veto in releaseMany', veto2, () => f.budget.write.releaseMany([2n, [1n]])],
+      ['veto in reclaim', veto2, reclaim],
+      ['funding in reclaim', funding, reclaim],
+    ] as const) {
+      await token.write.setCallback([callback]);
+      await go();
+      assert.deepEqual([await token.read.entered(), await token.read.lastError()], [false, guard], name);
+    }
+    assert.equal((await f.payment(2n, 2n)).status, PENDING);
+    assert.deepEqual(await books(), { balance: 80n, spent: 900n });
     await token.write.setCallback(['0x']);
-    await run(f.budget.address, encodeFunctionData({ abi, functionName: 'veto', args: [2n, 1n] })); // control
-    assert.deepEqual(await books(), { balance: 600n, spent: 400n });
+    await run(f.budget.address, veto2); // control
+    assert.deepEqual(await books(), { balance: 280n, spent: 700n });
   });
 
   // A token that turned hostile, and an account of its accomplice (the stranger) next to the victim's account 1.

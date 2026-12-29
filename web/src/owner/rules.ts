@@ -1,6 +1,7 @@
 // What the owner's page makes of an account, without the page and without the chain: what waits, what is missing, what a
 // form asks for, what went wrong. An amount counts only when it was decrypted.
 import { getAddress, hexToBytes, isAddress, isAddressEqual, zeroAddress, type Address, type Hex } from 'viem';
+import { filePartLost } from '../lost.ts';
 
 const DAY = 86_400; // seconds
 const UNIT = 1_000_000n; // 6 decimals, USDC and cUSDC
@@ -80,6 +81,15 @@ export function timeLeft(until: number, now: number) {
   return { n: Math.floor(s / DAY), unit: 'd' as const };
 }
 
+/** The length of a period, exact. Undefined for a day, and before there is one. */
+export function period(seconds: number) {
+  if (seconds === 0 || seconds === DAY) return undefined;
+  if (seconds % DAY === 0) return { n: seconds / DAY, unit: 'd' as const };
+  if (seconds % 3600 === 0) return { n: seconds / 3600, unit: 'h' as const };
+  if (seconds % 60 === 0) return { n: seconds / 60, unit: 'min' as const };
+  return { n: seconds, unit: 's' as const };
+}
+
 /* ---------- payments ---------- */
 
 export type Verdict =
@@ -156,19 +166,26 @@ export interface Typed {
 }
 export type Field = 'perPay' | 'perDay' | 'free' | 'hours' | 'tries';
 
+/** Left alone: nothing typed for a limit that is set, or the number it has. */
+export function same(a: Account, clear: Clear, field: 'perPay' | 'perDay' | 'free', text: string) {
+  if (!text.trim() && isSet(a[field])) return true;
+  const value = parseMoney(text);
+  return value !== undefined && value === clear.get(a[field]);
+}
 /** The transactions that make the limits what was typed, or the first field that needs another look. */
 export function limitCalls(a: Account, clear: Clear, typed: Typed): { calls?: Call[]; bad?: Field } {
   const read = (field: 'perPay' | 'perDay' | 'free') => {
-    const [text, known] = [typed[field].trim(), clear.get(a[field])];
-    if (!text && isSet(a[field])) return { value: known, same: true };
-    const value = parseMoney(text);
-    return { value, same: value !== undefined && value === known, bad: value === undefined };
+    const kept = same(a, clear, field, typed[field]);
+    const value = kept ? clear.get(a[field]) : parseMoney(typed[field]);
+    return { value, same: kept, bad: !kept && value === undefined };
   };
   const [perPay, perDay, free] = [read('perPay'), read('perDay'), read('free')];
   if (perPay.bad) return { bad: 'perPay' };
   if (perDay.bad) return { bad: 'perDay' };
+  // Set by another program for some other time, the limit keeps that time until its number is changed.
+  const days = perDay.same ? a.periodSeconds / DAY : 1;
   // With as much free as the day allows, nothing would ever wait for the owner.
-  const tooFree = free.value !== undefined && perDay.value !== undefined && free.value >= perDay.value;
+  const tooFree = days >= 1 && free.value !== undefined && perDay.value !== undefined && free.value >= perDay.value;
   if (free.bad || tooFree) return { bad: 'free' };
   const hours = Number(typed.hours);
   if (!Number.isInteger(hours) || hours < 1 || hours > 8760) return { bad: 'hours' };
@@ -233,10 +250,15 @@ const REASONS = [
   ['reverted', /Reverted?Error$|execution reverted/],
   ['network', /^(HttpRequestError|TimeoutError|RpcRequestError|LimitExceededRpcError|RpcRateLimitError)$/],
 ] as const;
-export type Reason = (typeof REASONS)[number][0] | 'failed' | 'offline';
+export type Reason = (typeof REASONS)[number][0] | 'part' | 'failed' | 'offline';
+
+/** Sent, and then something failed. It may still arrive, or already has: "try again" would send it a second time. */
+export const sentBut = (e: unknown) =>
+  Object.assign(new Error(String(e)), { name: 'WaitForTransactionReceiptTimeoutError' });
 
 /** viem and the SDK wrap errors in errors: the first reason that fits anywhere in the chain of causes. */
 export function why(error: unknown): Reason {
+  if (filePartLost(error)) return 'part';
   const said: string[] = [];
   for (let e = error as Error & { code?: unknown }; e instanceof Object && said.length < 60; e = e.cause as typeof e)
     said.push(String(e.code), String(e.name), String(e.message));

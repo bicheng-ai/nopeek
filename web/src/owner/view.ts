@@ -1,11 +1,12 @@
 // What the first screen says, as plain values: one headline, one line of news, one button. index.ts puts it on the page.
+import type { Hex } from 'viem';
 import type { t } from '../i18n.ts';
 import type { createOwner, Job, Problem, Scene } from './flow.ts';
-import { locked, memoText, money, timeLeft, type unfinished } from './rules.ts';
+import { locked, memoText, money, period, same, timeLeft, type Account, type Clear, type unfinished } from './rules.ts';
 
 type Words = ReturnType<typeof t>['owner'];
 type Now = ReturnType<typeof createOwner>['now'];
-export type Action = 'connect' | 'get' | 'retry' | 'no' | 'unseal' | 'resume' | 'unlock' | 'tell' | 'next';
+export type Action = 'connect' | 'get' | 'retry' | 'no' | 'unseal' | 'resume' | 'unlock' | 'tell' | 'next' | 'reload';
 export type FormName = 'wallets' | 'open' | 'vendor' | 'limits' | 'money';
 
 export interface Screen {
@@ -26,6 +27,8 @@ export interface Screen {
 }
 interface More {
   wallets: number;
+  /** A phone or a tablet: an app that is installed there adds no wallet to this browser. */
+  phone: boolean;
   /** Payments that need an answer. */
   open: number;
   /** Notifications: not asked, allowed, refused, or not possible here. */
@@ -64,6 +67,24 @@ export const leaves = (releaseAt: number, time: number, words: Words['time'] | W
   return left ? words[left.unit](left.n) : words.over;
 };
 
+const every = (seconds: number, w: Words) => {
+  const p = period(seconds);
+  return p && w.short[p.unit](p.n);
+};
+/** The limits in one line, each with the time it really counts for. */
+export function limitsLine(a: Account, say: (handle: Hex) => string, w: Words) {
+  const long = (seconds: number) => every(seconds, w);
+  const wait = a.holdSeconds % 3600 === 0 ? w.short.h(a.holdSeconds / 3600) : long(a.holdSeconds)!;
+  const span = a.windowSeconds === 0 ? '' : long(a.windowSeconds);
+  return w.set.limitsNow(say(a.perPay), say(a.perDay), say(a.free), wait, long(a.periodSeconds), span);
+}
+
+/** The number in the form keeps the time it counts for. A new number counts for a day (limitCalls). */
+export function perDayLabel(a: Account, clear: Clear, typed: string, w: Words) {
+  const other = same(a, clear, 'perDay', typed) && every(a.periodSeconds, w);
+  return other ? w.set.perEvery(other) : w.set.perDay;
+}
+
 const STEPS = ['open', 'vendor', 'limits', 'money'] as const;
 
 export function screen(now: Now, scene: Scene, step: ReturnType<typeof unfinished>, more: More, w: Words): Screen {
@@ -73,7 +94,9 @@ export function screen(now: Now, scene: Scene, step: ReturnType<typeof unfinishe
 
   if (view === 'start') {
     const words = { ...plain, h: w.h.start, sub: w.sub.start, note: w.n.start, st: said('connect') };
-    if (more.wallets === 0) return { ...words, st: w.st.none, note: w.n.get, go: { text: w.go.get, do: 'get' } };
+    if (now.problem?.why === 'part') return { ...words, go: { text: w.go.reload, do: 'reload' } };
+    if (more.wallets === 0)
+      return { ...words, st: w.st.none, note: more.phone ? w.n.getPhone : w.n.get, go: { text: w.go.get, do: 'get' } };
     if (more.wallets > 1) return { ...words, st: words.st || w.st.which, form: 'wallets' };
     return { ...words, go: { text: w.go.connect, do: 'connect' } };
   }
@@ -96,7 +119,8 @@ export function screen(now: Now, scene: Scene, step: ReturnType<typeof unfinishe
     const { at, releaseAt } = payment!;
     const again = now.problem?.job === 'no';
     const readable = scene.is === 'held';
-    const why = readable ? (account!.paused ? w.n.heldPaused : w.n.held) : now.opening ? w.n.opening : w.n.blind;
+    const shut = now.opening ? w.n.opening : now.partLost ? w.why.part : w.n.blind;
+    const why = readable ? (account!.paused ? w.n.heldPaused : w.n.held) : shut;
     return {
       is: scene.is,
       amount: readable ? money(clear.get(payment!.held)!) : DOTS,

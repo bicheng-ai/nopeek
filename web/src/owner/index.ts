@@ -7,7 +7,18 @@ import '../check/check.css';
 import './owner.css';
 import { createOwner, type Job, type Kept, type Problem } from './flow.ts';
 import { judge, mcpConfig, memoText, money, triesUntilLock, type Payment } from './rules.ts';
-import { DOTS, leaves, message, screen, short, width, type Action, type FormName } from './view.ts';
+import {
+  DOTS,
+  leaves,
+  limitsLine,
+  message,
+  perDayLabel,
+  screen,
+  short,
+  width,
+  type Action,
+  type FormName,
+} from './view.ts';
 import { findWallets, type Found, type Provider } from './wallet.ts';
 
 const LOOK = 20_000; // ms between two looks at the chain while the page is on screen
@@ -116,12 +127,21 @@ export function startOwner() {
   const seconds = () => Math.floor((performance.now() - since) / 1000);
   const clock = () => new Intl.DateTimeFormat(locale(), { timeStyle: 'short' }).format(readAt);
   const drift = () => (Date.now() - readAt) / 1000;
+  const phone = matchMedia('(pointer: coarse)').matches;
   const see = (s: number) =>
     screen(
       now,
       flow.scene(),
       flow.step(),
-      { wallets: wallets.length, open: flow.open().length, tells: tells(), seconds: s, at: clock(), drift: drift() },
+      {
+        wallets: wallets.length,
+        phone,
+        open: flow.open().length,
+        tells: tells(),
+        seconds: s,
+        at: clock(),
+        drift: drift(),
+      },
       t().owner,
     );
 
@@ -239,12 +259,18 @@ export function startOwner() {
       if (isSet(a[id])) put(id, value === undefined ? '' : money(value));
       input(id).closest('label')!.hidden = now.view === 'setup' && unread; // set before, and shut: not a question now
     }
-    if (a.holdSeconds > 0) put('hours', String(a.holdSeconds / 3600));
+    nameDay();
+    if (a.holdSeconds > 0) put('hours', String(Math.ceil(a.holdSeconds / 3600))); // the form takes whole hours
     const tries = triesUntilLock(a, now.clear);
     const known = now.clear.has(a.refusalLimit);
     if (!touched.has('lock')) input('lock').checked = isSet(a.refusalLimit) ? !known || tries !== undefined : now.view === 'setup'; // prettier-ignore
     if (isSet(a.refusalLimit)) put('tries', tries === undefined ? '' : String(tries));
     input('tries').closest('label')!.hidden = !input('lock').checked;
+  }
+
+  function nameDay() {
+    const label = input('perDay').previousElementSibling!;
+    text(label, perDayLabel(now.account!, now.clear, input('perDay').value, t().owner));
   }
 
   /* ---------- everything below the first screen: only after a change, not every second ---------- */
@@ -309,7 +335,7 @@ export function startOwner() {
     const counted =
       refused === undefined ? DOTS : tries === undefined ? String(refused) : w.set.of(String(refused), tries);
     text($('#now-refused'), BigInt(a.refusalLimit) === 0n ? w.set.noLimit : counted);
-    text($('#now-limits'), w.set.limitsNow(say(a.perPay), say(a.perDay), say(a.free), a.holdSeconds / 3600));
+    text($('#now-limits'), limitsLine(a, say, w));
     text($('#now-vendors'), w.set.vendorsNow(a.vendors.length));
     text($('#now-agent'), short(a.agent));
     text($('#now-auditor'), a.auditor === a.owner ? w.set.nobody : short(a.auditor));
@@ -421,6 +447,7 @@ export function startOwner() {
     unlock: () => flow.unlock(),
     tell,
     next: () => flow.dismiss(),
+    reload: () => location.reload(),
   };
   go.onclick = () => void does[go.dataset.do as Action]?.();
   const value = (id: string) => input(id).value;
@@ -449,6 +476,7 @@ export function startOwner() {
   $('#f-limits').oninput = (event) => {
     touched.add((event.target as HTMLInputElement).id);
     input('tries').closest('label')!.hidden = !input('lock').checked;
+    nameDay();
   };
   $('#all').onclick = () => void flow.takeBack('all');
   $('#totals').onclick = () => void flow.share('totals');

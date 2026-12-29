@@ -6,9 +6,15 @@
 
 Runs on BNB Smart Chain testnet, built on the Zama Protocol. Testnet only: do not use it with real money.
 
-- Live demo: https://bicheng-ai.github.io/nopeek/. You hold the agent's key: steal from it, then say no as the owner. No wallet needed.
+- Live demo: https://bicheng-ai.github.io/nopeek/. Play the thief: pay as the agent, then say no as the owner. No wallet needed. Your payment goes through [a demo contract](contracts/GuestDesk.sol) that is agent and owner of a shared test account, and you sign with a throwaway key made in your browser.
 - Your own account: https://bicheng-ai.github.io/nopeek/owner.html. Needs MetaMask and test BNB.
+- Pitch video, on our X profile: https://x.com/nopeek_ai
+- Introduction on X: https://x.com/nopeek_ai/status/2137841425345835235
 - Source repository: https://github.com/bicheng-ai/nopeek
+
+![The website demo after a visitor tried to take 40 cUSDC. The page says: Caught. 40 is held. The payment waits one hour, and a button lets the visitor, now the owner, say no. Outsiders see the date and the transaction, with dots in place of the amount.](docs/images/held.png)
+
+This project is not audited, endorsed or operated by Zama. Use at your own risk.
 
 ## The problem
 
@@ -19,7 +25,7 @@ AI agents are starting to pay for data, APIs and services by themselves. Handing
 
 NoPeek puts limits on the agent and keeps the amounts and the limits encrypted. The contract behind it is named `AgentBudget`.
 
-**Why the limits have to be secret, and why this needs FHE.** If the hold threshold were public, a thief with the agent's key would read it, stay just under it, and nothing would ever wait for the owner. So the contract has to check each payment against numbers that it cannot read itself. Fully homomorphic encryption makes that possible: Zama's protocol compares, adds and subtracts the numbers while they stay encrypted.
+**Why the limits have to be secret, and why this needs FHE.** A stolen agent key can pay only the vendors on the owner's list, so the thief works with one of them, for example through false bills. If the hold threshold were public, the two would stay just under it, and nothing would ever wait for the owner. A secret one makes them guess, and every guess that is too high is held, where the owner can see it. It slows them down rather than stopping them: what arrives at once [tells the vendor something](docs/PRIVACY.md#by-the-vendor). To keep the limits secret, the contract has to check each payment against numbers that it cannot read itself. Fully homomorphic encryption makes that possible: Zama's protocol compares, adds and subtracts the numbers while they stay encrypted.
 
 ## How it works
 
@@ -110,7 +116,7 @@ What this run did not cover:
 
 ### Other tests on testnet
 
-- **A real AI and a false bill**, 24 and 25 December 2026, on our second contract: Claude got two bills and sent the money for both. The 4.80 went through. The 38.40, for work nobody ordered, was held, and the owner took it back. Record: [evidence/fooled-agent.json](evidence/fooled-agent.json).
+- **A real AI and a false bill**, 24 and 25 December 2026, on our second contract: Claude got two bills and sent the money for both. The 4.80 went through. The 38.40, for work nobody ordered, was held, and the owner took it back. Nothing in the bills or in Claude's instructions showed which one was false. The wait was 6 hours, and it had already ended when the owner said no the next day. That worked because nobody had released the payment. This was one run with one model. Record: [evidence/fooled-agent.json](evidence/fooled-agent.json).
 - **A real AI on the current contract**, 29 December 2026: Claude, in Claude Code, paid a bill of 1.20 with the [payment tools](#connect-your-ai) from a fresh copy of this code, shortly before we published it ([transaction](https://testnet.bscscan.com/tx/0x6ccd21a98e93a19e29be30463b71ae8718741c75074127f1747face46facd6fe)). The same bill a second time was not paid. There is no record file for this one.
 - **The owner page** was used from start to finish on the current contract, with a test wallet standing in for MetaMask: open an account, limits, money, a payment of 40 held, said no, 40 back. MetaMask itself has not been tried.
 - **The first contract**, [`0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f`](https://testnet.bscscan.com/address/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f), went through an earlier version of the run above on 22 December 2026: 30 transactions, 92 checks, 39 refusals. Record: [evidence/bsc-testnet.json](evidence/bsc-testnet.json). Its source is [verified on Sourcify](https://repo.sourcify.dev/97/0x4B6b8400a4E03Dc897790aEc32eE38501B53b14f).
@@ -139,7 +145,7 @@ npm test
 npm run build
 ```
 
-That runs 129 more tests and writes the site to `web/dist`.
+That runs 168 more tests and writes the site to `web/dist`.
 
 Other commands we ran:
 
@@ -180,49 +186,13 @@ Deploying, or running the agent program, needs your own RPC address and new test
 Before you start:
 
 - **Keep the owner's key away from the agent.** The limits and the veto protect you only while the agent cannot reach that key. Best is another computer, with only `BSC_TESTNET_RPC_URL` and `AGENT_PRIVATE_KEY` in its `.env`. On the same computer, put those two in `agent.env` and set `DOTENV_CONFIG_PATH=agent.env` before you start the program; that keeps the key out of the program, not away from someone who can read your files. The program stops if it finds `OWNER_PRIVATE_KEY`, or if the agent wallet is the owner of the account.
-- The program reads the address and the interface of the contract from `ignition/deployments/chain-97`. This repository has them for our contract. `npm run clean` deletes them, and `git restore ignition` brings them back. **If you deployed a contract of your own, copy that folder** from the computer that deployed, with its `artifacts`. It holds no key. Do not deploy on the agent's computer, and never bring the owner's key. In a copy with your own contract, `test/deployment.ts` fails: it compares the record with our website.
 - It needs an account that is already open and funded, with the vendor on its list. You give it the account number as an argument. The [owner page](https://bicheng-ai.github.io/nopeek/owner.html) does all of that for an account on our contract. For a contract of your own there is no setup program yet; the calls are in `scripts/run-bsc-testnet.ts`.
 - The agent wallet must stay at 0.02 tBNB or more. Below that, the program stops. It signs for 1.2 times the gas the node estimates, and refuses an estimate above 10,000,000.
 - **Keep your own bills out of git.** The lists in `scripts/` are public examples that pay our test vendor. Put yours in a folder named `private/`, which git leaves out, and run `node scripts/agent-pay.ts <accountId> private/bills.json`.
-- A bill list names its contract and account, as [`scripts/bills.json`](scripts/bills.json) does: `{ "contract": …, "accountId": …, "bills": […] }`. A list for another contract or account, or one that names none, is not paid.
 - Amounts are whole numbers in millionths of a USDC: 5 USDC is `5000000`. A bill that says `5` pays 0.000005, and it is not paid again. To pay the rest, add a bill with a new memo.
-- It checks the whole list before the first payment. A bad amount or address, or the same memo twice, stops it with nothing paid. Memos may use lower-case letters, digits, `_` and `-`, up to 32 characters.
 - A bill whose memo is already on chain for the account is not paid again, so the same list can be run again. A new bill needs a new memo.
-- If one vendor in the list is not on the allowlist, nothing is paid or released.
-- Payments that are due from earlier runs are released first. If a new payment then fails, for example because the token blocks that vendor, the run stops there and later bills are not paid. The next run releases what was just paid. Take the failed bill out before you run again; the ones already paid are skipped.
-- The list is read once, at the start. Changing it during a run has no effect. To stop a run, pause the account in the contract or close the program.
-- **Do not delete `evidence/ai-sent/`.** The program notes there what it sends, with the transaction hash and nonce. A noted bill that is not on chain is not sent again: the run warns, pays the other bills and ends with exit code 1. That payment can still arrive, even if the explorer shows nothing, so do not pay it under a new memo: both could be paid. The warning says when the note may be deleted.
-- Use one agent key in one folder only. A second copy of the folder does not know what the first one just sent and can pay the same bill again. If you move, take `evidence/ai-sent/` with you.
-- Two programs in the same folder take turns through a file `evidence/ai-sent/<wallet>.lock`. A crash can leave it behind, and then nothing is sent. Make sure that no payment program is running, then delete only that file.
-- The program believes the one node you give it. A lying node can hide payments, say that a bill was paid, or make a paid bill look like 0. If something looks odd, check with another node.
-- **Refused (accepted 0):** nothing was paid. Before you bill it again under a new memo, check the payment with another node or ask the owner.
-- **Vetoed (accepted more than 0):** the vendor may have the money already, because a veto takes back only a held amount. Ask the owner to decrypt the held amount of that payment. If it is 0, the vendor was paid: do not pay again. If it is not 0, the money came back.
-- "Released" means that the contract sent the money on. Only the vendor can tell that it arrived.
-- If you give the agent a new key, the program cannot read the amounts the old key paid. It says so and still pays the new bills. Ask the owner what those old payments moved before you take them off the list: it may be nothing. An old agent can use up the memos of future bills with payments of 0. Give such bills new memos.
-- Exit code 1 means someone should look: a bill was refused, vetoed or cannot be read, in this run or an earlier one; the accepted amount is not the amount of the bill; a signed bill is not on chain; a payment is still held or could not be released; or the program failed.
 
-### Run the AI approver
-
-The AI approver (`node scripts/agent-ai.ts <accountId>`) adds a step before paying. It needs `ANTHROPIC_API_KEY` in a file named `ai.env`:
-
-- It reads your `purchases.json` and `inbox.json` from `private/` and stops without that folder. `--sample` takes the public lists in `scripts/` instead. Those name an account on our first contract, so with the current contract it stops and pays nothing. `--decide-only` asks the model and pays nothing; without `private/` it uses the public lists.
-- The program matches each bill to a purchase in `purchases.json`: the item text, the vendor and the amount must be exactly the ones in it. The model then reads each bill that is left, one at a time, and can only say no, for example because the note says the order was cancelled. So a model that has been fooled can only pay for what you ordered, at the price you agreed.
-- A bill that is not paid stops only itself. The program lists it as NOT PAID with the reason, ends with exit code 1, and still pays the others. A second bill for a purchase that is already paid is only mentioned.
-- Nothing here checks that the goods arrived: list a purchase only when it may be paid.
-- The purchase list names its contract and account. The program stops if you run it for another one, because the list would be paid twice.
-- Each purchase has its own id, which goes on chain as the **public** memo. A purchase is paid once, even if it is billed again under another number. To pay a refused or vetoed purchase again, first do the check above. Then give it a new id and take the old one off the list.
-- Two purchases with the same item, vendor and amount are not accepted, because an old bill could then be paid from the second one. Write the month or an order number into the item.
-- Take bills that were turned down out of the inbox. Otherwise the model is asked again, and charged for, on every run. Once three bills for one purchase were turned down or got no answer, the rest are not sent to the model. Server errors do not count, but no more than 10 are ever sent. A call without an answer is given up after 120 seconds and tried up to 3 times.
-- Bills and purchases go in clear to the model provider (Anthropic). A full run also writes them to an `evidence/ai-run-….json` file, which git ignores. Bills that fit no purchase are not sent to the provider.
-
-### Moving to a new contract
-
-A new contract does not know the old payments, so an old list would be paid again in full.
-
-1. Stop the payment program. On the old account, release or veto every waiting payment: anyone could still release it later.
-2. Pause the old account and take the money back.
-3. Keep a copy of `ignition/deployments/chain-97`, then deploy with `npm run deploy:bscTestnet -- --reset`. On the computer that deployed, without `--reset` it says "Nothing new to deploy" and keeps the old address. A fresh copy deploys a new contract either way.
-4. Write a new list that names the new contract and account and holds only unpaid bills.
+Read [docs/OPERATING.md](docs/OPERATING.md) before the first run: the format of a bill list, what to do when a bill is refused or vetoed, which files never to delete, the AI approver, and moving to a new contract.
 
 ## Project layout
 
@@ -248,7 +218,7 @@ A new contract does not know the old payments, so an old list would be paid agai
 | `evidence/bsc-testnet-2.json`                   | Record of the testnet run with the current contract                                                                                                                                                                                                                          |
 | `evidence/fooled-agent.json`                    | A real AI (Claude) sent 38.40 for work nobody ordered. The contract held it and the owner took it back                                                                                                                                                                       |
 | `evidence/guest-desk.json`                      | Record of setting up the demo desk                                                                                                                                                                                                                                           |
-| `docs/`                                         | [Architecture](docs/ARCHITECTURE.md), [privacy](docs/PRIVACY.md)                                                                                                                                                                                                             |
+| `docs/`                                         | [Architecture](docs/ARCHITECTURE.md), [privacy](docs/PRIVACY.md), [operating the programs](docs/OPERATING.md)                                                                                                                                                                |
 | `web/`                                          | The website: an animation based on the testnet run (the order was changed, and the ending without a veto never happened), a live look at the contract, a payment you can steal and stop yourself without a wallet, and an owner page for your own account (`web/owner.html`) |
 
 ## Known limits
@@ -271,6 +241,39 @@ The full list is in [docs/PRIVACY.md](docs/PRIVACY.md).
 
 [BSD-3-Clause-Clear](LICENSE). It grants no patent rights. The project started from Zama's Hardhat template, which has the same license.
 
+## Prior work
+
+[AgentPurse](https://github.com/moneymind-agent/agentpurse) by Moneymind (MIT) is a spending account for AI agents with encrypted limits, for the same chain and the same test token. Its first commit is from 17 December 2026, before our first testnet run on 22 December. We compared the two at its latest commit, [0d41fe6](https://github.com/moneymind-agent/agentpurse/tree/0d41fe641498c0eca0359a676d22455c918c5db4).
+
+**Ideas that are in both:**
+
+- The cap per payment, the budget per period, the hold threshold and the running total are encrypted, so that a thief with the agent's key cannot read them and stay just below.
+- A payment over a limit moves an encrypted 0 instead of failing.
+- An amount above the threshold waits. The owner can veto it, and after the waiting time anyone can release it. Payments that were not held are recorded the same way, so the chain does not show which were. In AgentPurse this is for payees that are not on its list.
+- Refused payments are counted in secret, and too many lock the agent out without telling it. AgentPurse calls them strikes.
+- An auditor who can read, but not pay.
+- A web page to act as the owner, as the agent with a throwaway key, and to see what outsiders see.
+
+The ideas of the hold with a veto and of the refusal limit come from AgentPurse.
+
+**Code that matches:** six lines of `contracts/AgentBudget.sol`. The two in `_send` are word for word the same. One in `pay`, one in `_withoutHold` and two in `_approve` do the same calculation with other names. Some function names are the same too, such as `_send`, `_rollPeriod`, `release` and `veto`. The lines are listed, with the license, in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+
+**What NoPeek adds:**
+
+| NoPeek                                                                                      | AgentPurse                                                            |
+| ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| The threshold can count everything that leaves in a set time, so a split amount is held too | It looks at each payment alone                                        |
+| The number of refusals that locks the agent is encrypted                                    | That number is public                                                 |
+| The agent can pay only vendors on the owner's list                                          | It can pay any address; payees on the list skip the hold              |
+| The owner chooses which payments and which snapshot of the totals the auditor can read      | The auditor can read all limits, counters and payment amounts         |
+| The agent is not told how much of a payment was held                                        | The agent can read it                                                 |
+| One contract serves many owners, each with an encrypted balance                             | One contract per owner, with many agents                              |
+| A payment program, payment tools for AI agents (MCP) and an AI approver                     | Contract, tests and web page                                          |
+| A demo that needs no wallet and no gas                                                      | The agent's throwaway key needs test BNB                              |
+| Recorded runs on BSC testnet                                                                | Its README, dated 18 December, says that it is not deployed there yet |
+
+AgentPurse also does things that NoPeek does not, such as handing the account to a new owner and letting the owner release a payment early.
+
 ## Credits
 
 | Package or project                                                                        | Used for                                     | License            |
@@ -281,8 +284,6 @@ The full list is in [docs/PRIVACY.md](docs/PRIVACY.md).
 | `@openzeppelin/confidential-contracts` 0.5.3                                              | ERC-7984 encrypted token standard, safe math | MIT                |
 | `@openzeppelin/contracts` 5.6.1                                                           | Reentrancy guard                             | MIT                |
 | Hardhat 3.25.0, viem 2.58.15                                                              | Build, test, deploy, chain access            | MIT                |
-| [AgentPurse](https://github.com/moneymind-agent/agentpurse), Copyright (c) 2026 Moneymind | See below                                    | MIT                |
-
-The hold-and-veto idea draws on AgentPurse. The two lines in `pay` that split an amount into "paid now" and "held" match its code; its license is in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+| [AgentPurse](https://github.com/moneymind-agent/agentpurse), Copyright (c) 2026 Moneymind | See [prior work](#prior-work)                | MIT                |
 
 `scripts/agent-pay.ts` follows the node-viem example and the encrypt/decrypt guide in Zama's SDK repository (v3.10.0).

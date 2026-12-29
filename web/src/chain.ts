@@ -6,6 +6,7 @@ import { web } from '@zama-fhe/sdk/web';
 import { createPublicClient, createWalletClient, hexToString, http, parseAbi, type Address, type Hex } from 'viem';
 import { generatePrivateKey, privateKeyToAccount } from 'viem/accounts';
 import { bscTestnet as viemBscTestnet } from 'viem/chains';
+import { filePartLost } from './lost.ts';
 import record from './record.json' with { type: 'json' };
 
 const RPC = 'https://bsc-testnet-dataseed.bnbchain.org'; // public node
@@ -61,11 +62,6 @@ export type DecryptAttempt = { account: Address } & (
   | { result: 'unavailable'; reason: string; needsReload: boolean }
   | { result: 'decrypted'; value: bigint }
 );
-
-/** A file of the SDK that did not download. The SDK keeps that failure for good ("Retry is not supported"). */
-const filePartLost = (e: unknown): boolean =>
-  e instanceof Error &&
-  (/dynamically imported module|importing a module script failed/i.test(e.message) || filePartLost(e.cause));
 
 /** A stranger tries to decrypt an amount: a key made here, kept in memory only, through the official SDK. */
 export async function tryDecrypt(encryptedValue: Hex, timeoutMs = 60_000): Promise<DecryptAttempt> {

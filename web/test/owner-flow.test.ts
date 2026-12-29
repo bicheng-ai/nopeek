@@ -68,6 +68,15 @@ test('a new owner: open an account, one vendor, limits, money, then the page is 
   );
 });
 
+test('the account is open, but reading it fails: said as sent, or a second press opens a second one', async () => {
+  const flow = start();
+  await flow.connect('a wallet');
+  fake.world.fail.read = Object.assign(new Error('x'), { name: 'HttpRequestError' });
+  await flow.openAccount(AGENT, '');
+  assert.deepEqual(sent(), ['openAccount']);
+  assert.deepEqual(flow.now.problem, { job: 'open', why: 'slow' });
+});
+
 test('setup that was left goes on where it stopped, also in a browser that remembers nothing', async () => {
   const flow = start();
   await flow.connect('a wallet');
@@ -222,6 +231,31 @@ test('a no that was sent but not seen in time counts when the chain has it', asy
   await flow.no();
   assert.equal(flow.scene().is, 'stopped');
   assert.equal(flow.now.problem, undefined);
+});
+
+test('sent, and then the network of this computer is gone: said as sent, not as offline', async () => {
+  fake.world.ready();
+  const flow = start();
+  await flow.connect('a wallet');
+  const { send } = fake.wallet;
+  fake.wallet.send = async (...args) => {
+    await send(...args);
+    online = false;
+    throw Object.assign(new Error('x'), { name: 'WaitForTransactionReceiptTimeoutError' });
+  };
+  await flow.pause(true);
+  assert.deepEqual(flow.now.problem, { job: 'pause', why: 'slow' });
+});
+
+test('a part of the SDK that did not download is remembered: an amount stays shut for that, not for a slow Zama', async () => {
+  const a = fake.world.ready();
+  fake.world.pay(a.id, usd(40), usd(40));
+  fake.world.permitted = true;
+  const flow = start();
+  fake.world.fail.decrypt = new Error('x', { cause: new TypeError('Importing a module script failed.') });
+  await flow.connect('a wallet');
+  assert.equal(flow.scene().is, 'blind');
+  assert.equal(flow.now.partLost, true);
 });
 
 test('looking again finds what is new and says it once', async () => {

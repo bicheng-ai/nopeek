@@ -20,7 +20,9 @@ export function startBills() {
       section.classList.add('answered');
       words();
       st.focus({ preventScroll: true }); // the button is gone: the answer is read out, and Tab goes on from there
-      section.querySelector('[data-false]')!.scrollIntoView({ block: 'nearest' }); // where the no lands
+      // Where the no lands, and the answer with it: beside each other the whole section fits.
+      const fits = section.offsetHeight <= innerHeight;
+      (fits ? section : section.querySelector('[data-false]')!).scrollIntoView({ block: 'nearest' });
     };
   section.classList.remove('answered');
   onLang(words);

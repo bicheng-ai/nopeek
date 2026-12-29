@@ -269,6 +269,7 @@
   line-height: 1.4;
 }
 .run .next {
+  padding-block: 4px; /* room for a finger; inline, so nothing moves */
   white-space: nowrap;
 }
 

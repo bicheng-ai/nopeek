@@ -397,6 +397,12 @@ void describe('GuestDesk (local FHE mock, mock entry point)', async function () 
     const data = await f.payData(guest, USDC);
     const forged = concatHex([data.slice(0, 74) as Addr, toHex(wrapped, { size: 32 }), `0x${data.slice(138)}`]);
     await assert.rejects(f.makeOp(guest, forged).then(f.handle), /AA23/);
+    // The day counts up to its last second and not one longer.
+    const next = (day + 1) * DAY;
+    await networkHelpers.time.setNextBlockTimestamp(next - 1);
+    await f.pay(guest, USDC);
+    await networkHelpers.time.setNextBlockTimestamp(next);
+    await assert.rejects(f.makeOp(guest, await f.payData(guest, USDC, day)).then(f.handle), /AA22/);
   });
 
   void it('a payment that fails after validation still counts, so failing is not free', async function () {
